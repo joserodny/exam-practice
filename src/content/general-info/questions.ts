@@ -1,0 +1,306 @@
+import type { Difficulty, Question } from "@/lib/types"
+
+type Letter = "a" | "b" | "c" | "d"
+
+const letters: Letter[] = ["a", "b", "c", "d"]
+
+type McqDraft = {
+  id: string
+  topic: string
+  difficulty: Difficulty
+  prompt: string
+  choices: [string, string, string, string]
+  correct: Letter
+  hint: string
+  explanation: string
+}
+
+function mcq(draft: McqDraft): Question {
+  return {
+    id: draft.id,
+    moduleId: "general-info",
+    topic: draft.topic,
+    difficulty: draft.difficulty,
+    kind: "mcq",
+    prompt: draft.prompt,
+    choices: letters.map((id, index) => ({ id, text: draft.choices[index] })),
+    correctChoiceId: draft.correct,
+    hint: draft.hint,
+    explanation: `${draft.explanation} Personal practice only; not an official CSC item.`,
+  }
+}
+
+export const generalInfoQuestions: Question[] = [
+  mcq({
+    id: "general-info-q01",
+    topic: "Philippine Constitution",
+    difficulty: "beginner",
+    prompt: "In the 1987 Philippine Constitution, where is sovereignty vested?",
+    choices: [
+      "In the President",
+      "In Congress",
+      "In the Filipino people",
+      "In the Civil Service Commission",
+    ],
+    correct: "c",
+    hint: "Article II opens with popular sovereignty.",
+    explanation: "Article II, Section 1 states sovereignty resides in the people.",
+  }),
+  mcq({
+    id: "general-info-q02",
+    topic: "Philippine Constitution",
+    difficulty: "beginner",
+    prompt: "The Bill of Rights is found in which article?",
+    choices: ["Article II", "Article III", "Article VI", "Article XI"],
+    correct: "b",
+    hint: "Individual liberties are grouped in Article III.",
+    explanation: "Article III enumerates civil and political rights.",
+  }),
+  mcq({
+    id: "general-info-q03",
+    topic: "Philippine Constitution",
+    difficulty: "intermediate",
+    prompt: "Which body is part of the legislative branch under the 1987 Constitution?",
+    choices: ["Supreme Court", "Congress", "Civil Service Commission", "COMELEC"],
+    correct: "b",
+    hint: "Lawmaking is assigned to Congress.",
+    explanation: "Article VI establishes Congress (Senate and House of Representatives).",
+  }),
+  mcq({
+    id: "general-info-q04",
+    topic: "Philippine Constitution",
+    difficulty: "intermediate",
+    prompt: "Accountability of public officers is emphasized in which article?",
+    choices: ["Article IX", "Article X", "Article XI", "Article XII"],
+    correct: "c",
+    hint: "Look for the accountability and public office article.",
+    explanation: "Article XI covers accountability of public officers.",
+  }),
+  mcq({
+    id: "general-info-q05",
+    topic: "Philippine Constitution",
+    difficulty: "advanced",
+    prompt:
+      "Which principle requires governmental authority to be exercised within constitutional limits?",
+    choices: [
+      "Political neutrality",
+      "Rule of law",
+      "Simple living",
+      "Local autonomy only",
+    ],
+    correct: "b",
+    hint: "Officers act through law, not personal will.",
+    explanation: "The rule of law binds government action to constitutional and statutory authority.",
+  }),
+  mcq({
+    id: "general-info-q06",
+    topic: "R.A. 6713: Code of Conduct and Ethical Standards",
+    difficulty: "beginner",
+    prompt: "Republic Act No. 6713 applies primarily to whom?",
+    choices: [
+      "Private employees only",
+      "Public officials and employees",
+      "Elected officials only",
+      "Military personnel only",
+    ],
+    correct: "b",
+    hint: "The code covers the public service.",
+    explanation: "RA 6713 establishes ethical standards for public officials and employees.",
+  }),
+  mcq({
+    id: "general-info-q07",
+    topic: "R.A. 6713: Code of Conduct and Ethical Standards",
+    difficulty: "beginner",
+    prompt: "Which is a norm of conduct under Section 4 of RA 6713?",
+    choices: [
+      "Commitment to public interest",
+      "Partisan campaigning on duty",
+      "Accepting gifts from all applicants",
+      "Ignoring citizen complaints",
+    ],
+    correct: "a",
+    hint: "Public interest ranks above private gain.",
+    explanation: "Section 4 lists commitment to public interest among its norms.",
+  }),
+  mcq({
+    id: "general-info-q08",
+    topic: "R.A. 6713: Code of Conduct and Ethical Standards",
+    difficulty: "intermediate",
+    prompt: "Political neutrality under RA 6713 means public servants should:",
+    choices: [
+      "Campaign actively for any candidate during work hours",
+      "Serve all regardless of partisan affiliation in performing official duties",
+      "Refuse service to voters of other parties",
+      "Display only one party's materials at counters",
+    ],
+    correct: "b",
+    hint: "Neutrality protects equal service.",
+    explanation: "Neutrality requires fair service without partisan bias in official work.",
+  }),
+  mcq({
+    id: "general-info-q09",
+    topic: "R.A. 6713: Code of Conduct and Ethical Standards",
+    difficulty: "intermediate",
+    prompt: "Statements of assets, liabilities, and net worth under RA 6713 aim to:",
+    choices: [
+      "Publish private diaries",
+      "Promote transparency and discourage unexplained wealth",
+      "Replace income tax filing",
+      "Eliminate the need for audits",
+    ],
+    correct: "b",
+    hint: "SALN supports integrity in public office.",
+    explanation: "Financial disclosure helps detect conflicts and unexplained wealth.",
+  }),
+  mcq({
+    id: "general-info-q10",
+    topic: "R.A. 6713: Code of Conduct and Ethical Standards",
+    difficulty: "advanced",
+    prompt: "Simple living under RA 6713 encourages public servants to:",
+    choices: [
+      "Avoid lawful compensation",
+      "Live within means and avoid extravagant display",
+      "Reject all social activities",
+      "Hold multiple full-time public jobs without disclosure",
+    ],
+    correct: "b",
+    hint: "It targets extravagance, not lawful salary.",
+    explanation: "Simple living discourages ostentatious living inconsistent with public office.",
+  }),
+  mcq({
+    id: "general-info-q11",
+    topic: "Peace and Human Rights",
+    difficulty: "beginner",
+    prompt:
+      "The constitutional guarantee that no person shall be deprived of life, liberty, or property without due process appears in:",
+    choices: ["Article II, Section 16", "Article III, Section 1", "Article VII", "Article XVIII"],
+    correct: "b",
+    hint: "Due process opens Article III.",
+    explanation: "Article III, Section 1 states the due process clause.",
+  }),
+  mcq({
+    id: "general-info-q12",
+    topic: "Peace and Human Rights",
+    difficulty: "beginner",
+    prompt: "Equal protection of the laws means the government must treat persons:",
+    choices: [
+      "Identically in every personal choice",
+      "Similarly situated alike under the law",
+      "According to unofficial preference",
+      "Without any procedural rules",
+    ],
+    correct: "b",
+    hint: "It forbids unreasonable classification.",
+    explanation: "Equal protection bars arbitrary distinction among similarly situated people.",
+  }),
+  mcq({
+    id: "general-info-q13",
+    topic: "Peace and Human Rights",
+    difficulty: "intermediate",
+    prompt: "A civil servant refusing counter service based on ethnicity likely violates:",
+    choices: [
+      "Only internal memo style",
+      "Human dignity and equal protection principles",
+      "Recycling rules under RA 9003",
+      "Tax code provisions",
+    ],
+    correct: "b",
+    hint: "Service must be free from discriminatory exclusion.",
+    explanation: "Discriminatory refusal breaches equal protection and human dignity in public service.",
+  }),
+  mcq({
+    id: "general-info-q14",
+    topic: "Peace and Human Rights",
+    difficulty: "intermediate",
+    prompt: "Peace-building in governance includes:",
+    choices: [
+      "Withholding information to avoid debate",
+      "Transparent procedures and fair access to services",
+      "Ignoring local disputes",
+      "Using public office to settle personal scores",
+    ],
+    correct: "b",
+    hint: "Fair access and transparency reduce conflict.",
+    explanation: "Legitimate procedures and fair access support peaceful civic relations.",
+  }),
+  mcq({
+    id: "general-info-q15",
+    topic: "Peace and Human Rights",
+    difficulty: "advanced",
+    prompt: "The Philippines' international human rights commitments, in general, require:",
+    choices: [
+      "Public servants to ignore treaties",
+      "Domestic implementation consistent with treaty obligations",
+      "Replacing the Constitution with foreign law",
+      "Exempting officials from due process",
+    ],
+    correct: "b",
+    hint: "Treaties inform but operate through domestic law.",
+    explanation: "Treaty commitments are honored through laws and practice consistent with the Constitution.",
+  }),
+  mcq({
+    id: "general-info-q16",
+    topic: "Environment Management and Protection",
+    difficulty: "beginner",
+    prompt: "The right to a balanced and healthful ecology is stated in:",
+    choices: ["Article II, Section 16", "Article III, Section 5", "Article VI", "Article IX"],
+    correct: "a",
+    hint: "Article II state policies include ecology.",
+    explanation: "Article II, Section 16 declares the right to a balanced ecology.",
+  }),
+  mcq({
+    id: "general-info-q17",
+    topic: "Environment Management and Protection",
+    difficulty: "beginner",
+    prompt: "Republic Act No. 9003 primarily addresses:",
+    choices: [
+      "Clean air standards",
+      "Ecological solid waste management",
+      "Mining taxation only",
+      "Maritime zones only",
+    ],
+    correct: "b",
+    hint: "RA 9003 is the solid waste law.",
+    explanation: "RA 9003 establishes the Ecological Solid Waste Management Act.",
+  }),
+  mcq({
+    id: "general-info-q18",
+    topic: "Environment Management and Protection",
+    difficulty: "intermediate",
+    prompt: "Republic Act No. 8749 is known as the:",
+    choices: ["Clean Air Act", "Solid Waste Act", "Wildlife Act", "Water Code"],
+    correct: "a",
+    hint: "8749 regulates air quality.",
+    explanation: "RA 8749 is the Philippine Clean Air Act.",
+  }),
+  mcq({
+    id: "general-info-q19",
+    topic: "Environment Management and Protection",
+    difficulty: "intermediate",
+    prompt: "Under RA 9003, local government units share responsibility for:",
+    choices: [
+      "Solid waste management plans and segregation at source",
+      "Setting foreign exchange rates",
+      "Appointing Supreme Court justices",
+      "Issuing passports",
+    ],
+    correct: "a",
+    hint: "Waste management is locally implemented.",
+    explanation: "RA 9003 assigns LGUs roles in waste management including segregation and plans.",
+  }),
+  mcq({
+    id: "general-info-q20",
+    topic: "Environment Management and Protection",
+    difficulty: "advanced",
+    prompt: "A public office recycling program aligned with RA 9003 supports:",
+    choices: [
+      "Reducing waste sent to landfills through segregation and reuse",
+      "Burning all waste indoors",
+      "Bypassing environmental standards",
+      "Exporting waste without rules",
+    ],
+    correct: "a",
+    hint: "Segregation and waste reduction are policy goals.",
+    explanation: "RA 9003 promotes waste reduction, segregation, and environmentally sound disposal.",
+  }),
+]
