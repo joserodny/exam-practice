@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useStudyDesk } from "@/lib/use-study-desk"
+import { varyQuestion } from "@/lib/vary-question"
 import type { Module, Question } from "@/lib/types"
 
 function passageFor(module: Module, question: Question | undefined) {
@@ -27,6 +28,17 @@ function questionsForModule(module: Module, topicFilter?: string | null) {
   return filtered.length > 0 ? filtered : module.questions
 }
 
+function shuffleQuestions(list: Question[]) {
+  const next = list.map((question) => varyQuestion(question))
+  for (let i = next.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1))
+    const swap = next[i]
+    next[i] = next[j]
+    next[j] = swap
+  }
+  return next
+}
+
 export function PracticeDesk({
   module,
   topicFilter,
@@ -34,10 +46,18 @@ export function PracticeDesk({
   module: Module
   topicFilter?: string | null
 }) {
-  const questions = useMemo(
-    () => questionsForModule(module, topicFilter),
-    [module, topicFilter],
-  )
+  const topicKey = `${module.id}:${topicFilter ?? ""}`
+  const [pack, setPack] = useState(() => ({
+    key: topicKey,
+    questions: shuffleQuestions(questionsForModule(module, topicFilter)),
+  }))
+  if (pack.key !== topicKey) {
+    setPack({
+      key: topicKey,
+      questions: shuffleQuestions(questionsForModule(module, topicFilter)),
+    })
+  }
+  const questions = pack.questions
   const { desk, reload, store } = useStudyDesk()
   const [index, setIndex] = useState(0)
   const [choiceId, setChoiceId] = useState<string | null>(null)
@@ -46,9 +66,6 @@ export function PracticeDesk({
   useEffect(() => {
     setIndex(0)
     setChoiceId(null)
-  }, [topicFilter, module.id])
-
-  useEffect(() => {
     const hash = window.location.hash.replace("#", "")
     if (!hash) return
     const next = questions.findIndex((item) => item.id === hash)
@@ -86,7 +103,9 @@ export function PracticeDesk({
           Practice
         </h1>
         <p className="text-sm leading-6 text-graphite">
-          Personal practice items, not official examination questions.
+          Personal practice items, not official examination questions. The
+          order is shuffled each time you open this set. Number and letter
+          sequences also get fresh values. The rule stays the same.
           {topicFilter ? (
             <>
               {" "}
@@ -125,7 +144,7 @@ export function PracticeDesk({
           />
         </TabsContent>
         <TabsContent value="practice" className="pt-4">
-          <PracticePane module={module} questions={questions} />
+          <PracticePane key={topicKey} module={module} questions={questions} />
         </TabsContent>
       </Tabs>
     </div>
