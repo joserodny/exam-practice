@@ -57,17 +57,20 @@ export function PracticeDesk({
   topicFilter?: string | null
 }) {
   const topicKey = `${module.id}:${topicFilter ?? ""}`
+  const baseQuestions = questionsForModule(module, topicFilter)
   const [pack, setPack] = useState(() => ({
     key: topicKey,
-    questions: shuffleQuestions(questionsForModule(module, topicFilter)),
+    questions: baseQuestions,
   }))
-  if (pack.key !== topicKey) {
+
+  useEffect(() => {
     setPack({
       key: topicKey,
       questions: shuffleQuestions(questionsForModule(module, topicFilter)),
     })
-  }
-  const questions = pack.questions
+  }, [topicKey, module, topicFilter])
+
+  const questions = pack.key === topicKey ? pack.questions : baseQuestions
   const { desk, reload, store } = useStudyDesk()
   const [index, setIndex] = useState(0)
   const [choiceId, setChoiceId] = useState<string | null>(null)

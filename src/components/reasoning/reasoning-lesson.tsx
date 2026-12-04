@@ -126,12 +126,17 @@ export function ReasoningLesson({
     .filter((item): item is Question => item !== undefined)
   const [pack, setPack] = useState(() => ({
     id: lesson.id,
-    ordered: shuffleQuestions(linked),
+    ordered: linked,
   }))
-  if (pack.id !== lesson.id) {
-    setPack({ id: lesson.id, ordered: shuffleQuestions(linked) })
-  }
-  const ordered = pack.ordered
+
+  useEffect(() => {
+    const nextLinked = lesson.practiceIds
+      .map((id) => questions.find((item) => item.id === id))
+      .filter((item): item is Question => item !== undefined)
+    setPack({ id: lesson.id, ordered: shuffleQuestions(nextLinked) })
+  }, [lesson.id, lesson.practiceIds, questions])
+
+  const ordered = pack.id === lesson.id ? pack.ordered : linked
   const guided = ordered[0]
   const assessment =
     ordered.length > 1 ? ordered[ordered.length - 1] : undefined
