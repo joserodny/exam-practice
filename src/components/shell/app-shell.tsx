@@ -1,95 +1,121 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
 import { PanelLeft } from "lucide-react"
-import { SidebarNav } from "@/components/shell/sidebar"
-import { Button } from "@/components/ui/button"
+import { AppShell as AstryxAppShell } from "@astryxdesign/core/AppShell"
+import { TopNav } from "@astryxdesign/core/TopNav"
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet"
+  SideNav,
+  SideNavHeading,
+} from "@astryxdesign/core/SideNav"
+import { Button } from "@astryxdesign/core/Button"
+import { IconButton } from "@astryxdesign/core/IconButton"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
+import { HStack } from "@astryxdesign/core/HStack"
+import { SidebarNav } from "@/components/shell/sidebar"
+import { AuthDialog } from "@/components/shell/auth-dialog"
 import { useTheme } from "@/app/providers"
-import { cn } from "@/lib/utils"
+import { useAuth } from "@/lib/auth"
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const { theme, toggleTheme } = useTheme()
+  const { user, configured, signOut } = useAuth()
   const [wide, setWide] = useState(true)
-  const [sheetOpen, setSheetOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const [authOpen, setAuthOpen] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   return (
-    <div className="flex min-h-full text-ink">
-      <aside
-        className={cn(
-          "hidden shrink-0 border-line bg-sidebar md:block",
-          wide ? "w-64 border-r" : "w-0 overflow-hidden border-0",
-        )}
-      >
-        <div className="border-b border-line px-4 py-4">
-          <p className="font-serif text-lg leading-6 text-ink">Study desk</p>
-          <p className="mt-1 text-xs tracking-wide text-brass">
-            Supervisory practice
-          </p>
-        </div>
-        <SidebarNav pathname={pathname} />
-      </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 items-center justify-between border-b-2 border-brass/50 bg-paper px-4">
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="hidden md:inline-flex"
-              aria-label={wide ? "Collapse sidebar" : "Expand sidebar"}
-              onClick={() => setWide((value) => !value)}
-            >
-              <PanelLeft />
-            </Button>
-            <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-              <SheetTrigger
-                render={
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="md:hidden"
-                    aria-label="Open sidebar"
-                  />
-                }
-              >
-                <PanelLeft />
-              </SheetTrigger>
-              <SheetContent side="left" className="bg-sidebar p-0">
-                <SheetHeader className="sr-only">
-                  <SheetTitle>Study desk</SheetTitle>
-                </SheetHeader>
-                <SidebarNav
-                  pathname={pathname}
-                  onNavigate={() => setSheetOpen(false)}
-                />
-              </SheetContent>
-            </Sheet>
-            <p className="font-serif text-base text-ink md:hidden">Study desk</p>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            className="h-8 border-brass/40 px-3 text-xs"
-            onClick={toggleTheme}
-          >
-            {theme === "dark" ? "Light" : "Dark"}
-          </Button>
-        </header>
-        <main className="flex-1 px-4 py-8 md:px-8">{children}</main>
-        <footer className="px-4 py-4 text-xs text-graphite md:px-8">
+    <AstryxAppShell
+      height="auto"
+      variant="wash"
+      contentPadding={4}
+      sideNav={
+        <SideNav
+          aria-label="Study desk"
+          collapsible={{
+            isCollapsed: !wide,
+            onCollapsedChange: (collapsed) => setWide(!collapsed),
+            hasButton: false,
+          }}
+          header={
+            <SideNavHeading
+              heading="Study desk"
+              subheading="Supervisory practice"
+              headingHref="/"
+            />
+          }
+        >
+          <SidebarNav pathname={pathname} />
+        </SideNav>
+      }
+      topNav={
+        <TopNav
+          startContent={
+            <div className="hidden md:block">
+              <IconButton
+                label={wide ? "Collapse sidebar" : "Expand sidebar"}
+                icon={<PanelLeft />}
+                variant="ghost"
+                onClick={() => setWide((value) => !value)}
+              />
+            </div>
+          }
+          endContent={
+            <HStack gap={2} align="center">
+              {mounted && configured && (
+                <>
+                  {user ? (
+                    <>
+                      <Text
+                        as="span"
+                        type="supporting"
+                        color="secondary"
+                        display="inline"
+                      >
+                        {user.email ?? "Signed in"}
+                      </Text>
+                      <Button
+                        label="Sign out"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => void signOut()}
+                      />
+                    </>
+                  ) : (
+                    <Button
+                      label="Sign in"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setAuthOpen(true)}
+                    />
+                  )}
+                </>
+              )}
+              <Button
+                label={mounted && theme === "dark" ? "Light" : "Dark"}
+                variant="secondary"
+                size="sm"
+                onClick={toggleTheme}
+              />
+            </HStack>
+          }
+        />
+      }
+    >
+      <AuthDialog isOpen={authOpen} onOpenChange={setAuthOpen} />
+      <VStack gap={8} align="stretch">
+        <div className="px-0 py-4 md:px-4">{children}</div>
+        <Text as="p" type="supporting" color="secondary" display="block">
           Personal study tool. Practice items are not official examination questions.
-        </footer>
-      </div>
-    </div>
+        </Text>
+      </VStack>
+    </AstryxAppShell>
   )
 }

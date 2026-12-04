@@ -1,4 +1,5 @@
 import { formatLocalDate, nextStreak } from "./progress"
+import { notifyLocalStorageWrite } from "./sync"
 import type {
   Attempt,
   ExamResult,
@@ -54,6 +55,7 @@ function readJson<T>(key: string, fallback: T): T {
 function writeJson(key: string, value: unknown) {
   if (typeof window === "undefined") return
   window.localStorage.setItem(key, JSON.stringify(value))
+  notifyLocalStorageWrite()
 }
 
 export interface ProgressStore {

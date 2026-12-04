@@ -1,12 +1,13 @@
 "use client"
 
-import Link from "next/link"
 import { useEffect, useState } from "react"
 import { getQuestion } from "@/content/registry"
-import { buttonVariants } from "@/components/ui/button"
+import { Button } from "@astryxdesign/core/Button"
+import { Heading } from "@astryxdesign/core/Heading"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 import { loadLastExamReview } from "@/lib/exam-sitting"
 import type { ExamReviewPayload } from "@/lib/exam-sitting"
-import { cn } from "@/lib/utils"
 
 export function ExamResults() {
   const [review, setReview] = useState<ExamReviewPayload | null>(null)
@@ -17,22 +18,24 @@ export function ExamResults() {
 
   if (!review) {
     return (
-      <div className="mx-auto flex max-w-2xl flex-col gap-4">
-        <p className="text-sm text-graphite">No recent exam result to review.</p>
-        <Link href="/exam" className={cn(buttonVariants(), "w-fit")}>
-          Back to exam desk
-        </Link>
-      </div>
+      <VStack gap={4} align="start" className="mx-auto max-w-2xl">
+        <Text as="p" type="supporting" color="secondary">
+          No recent exam result to review.
+        </Text>
+        <Button label="Back to exam desk" variant="primary" href="/exam" />
+      </VStack>
     )
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-medium text-ink">Exam results</h1>
-        <p className="text-sm text-graphite">
-          Score: {review.score} of {review.total}
-        </p>
+    <VStack gap={6} align="stretch" className="mx-auto max-w-2xl">
+      <header>
+        <VStack gap={2} align="stretch">
+          <Heading level={1}>Exam results</Heading>
+          <Text type="supporting" color="secondary" display="block">
+            Score: {review.score} of {review.total}
+          </Text>
+        </VStack>
       </header>
 
       <ol className="flex flex-col gap-6">
@@ -45,25 +48,31 @@ export function ExamResults() {
           )
           const ok = item.choiceId === item.correctChoiceId
           return (
-            <li key={item.questionId} className="flex flex-col gap-2 border-b border-line pb-4">
-              <p className="text-xs text-graphite">Item {index + 1}</p>
-              <p className="text-sm leading-6 text-ink">{question.prompt}</p>
-              <p className="text-sm text-graphite">
+            <li key={item.questionId} className="flex flex-col gap-2 border-b border-border pb-4">
+              <Text type="supporting" color="secondary">
+                Item {index + 1}
+              </Text>
+              <Text as="p" display="block">
+                {question.prompt}
+              </Text>
+              <Text type="supporting" color="secondary" display="block">
                 Your answer: {chosen?.text ?? "No answer"}
                 {!ok ? " — not correct" : ""}
-              </p>
-              <p className="text-sm text-ink">Correct: {correct?.text ?? "—"}</p>
-              <p className="text-sm leading-6 text-graphite">
+              </Text>
+              <Text as="p" display="block">
+                Correct: {correct?.text ?? "—"}
+              </Text>
+              <Text as="p" type="supporting" color="secondary" display="block">
                 {question.explanation}
-              </p>
+              </Text>
             </li>
           )
         })}
       </ol>
 
-      <Link href="/exam" className={cn(buttonVariants(), "w-fit")}>
-        Back to exam desk
-      </Link>
-    </div>
+      <div className="w-fit">
+        <Button label="Back to exam desk" variant="primary" href="/exam" />
+      </div>
+    </VStack>
   )
 }

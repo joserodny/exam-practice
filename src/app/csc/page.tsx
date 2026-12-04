@@ -1,8 +1,11 @@
-import Link from "next/link"
-import { Badge } from "@/components/ui/badge"
-import { buttonVariants } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { cn } from "@/lib/utils"
+import { Badge } from "@astryxdesign/core/Badge"
+import { Button } from "@astryxdesign/core/Button"
+import { Card } from "@astryxdesign/core/Card"
+import { Heading } from "@astryxdesign/core/Heading"
+import { Link } from "@astryxdesign/core/Link"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
+import { HStack } from "@astryxdesign/core/HStack"
 
 type PracticeRow = {
   label: string
@@ -124,46 +127,40 @@ const cards: HubCard[] = [
 
 export default function PhilippineCscHubPage() {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <p className="text-sm text-graphite">Philippine Civil Service Examination</p>
-        <h1 className="w-fit border-b-2 border-brass pb-1 font-serif text-2xl font-medium text-ink">
-          Practice hub
-        </h1>
-        <p className="max-w-xl text-sm leading-6 text-graphite">
-          Personal study for Professional and Sub-Professional style scopes. These are
-          original practice items, never official Civil Service Commission examination
-          questions.
-        </p>
+    <VStack gap={8} align="stretch" className="mx-auto max-w-3xl">
+      <header>
+        <VStack gap={2} align="stretch">
+          <Text type="supporting" color="secondary" display="block">
+            Philippine Civil Service Examination
+          </Text>
+          <Heading level={1} className="w-fit border-b-2 border-accent pb-1">
+            Practice hub
+          </Heading>
+          <Text as="p" type="supporting" color="secondary" display="block" className="max-w-xl">
+            Personal study for Professional and Sub-Professional style scopes. These are
+            original practice items, never official Civil Service Commission examination
+            questions.
+          </Text>
+        </VStack>
       </header>
 
       <div className="grid gap-6 sm:grid-cols-2">
         {cards.map((card) => (
-          <Card key={card.title} className="rounded-sm shadow-none ring-line">
-            <CardHeader className="gap-2 pb-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <CardTitle className="text-base font-medium text-ink">
-                  {card.title}
-                </CardTitle>
+          <Card key={card.title} padding={4}>
+            <VStack gap={3} align="stretch">
+              <HStack gap={2} align="center" className="flex-wrap">
+                <Heading level={2}>{card.title}</Heading>
                 {card.badge ? (
-                  <Badge
-                    variant="outline"
-                    className="border-line text-graphite font-normal"
-                  >
-                    {card.badge}
-                  </Badge>
+                  <Badge label={card.badge} variant="neutral" />
                 ) : null}
-              </div>
-              <p className="text-sm leading-6 text-graphite">{card.intro}</p>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-3">
+              </HStack>
+              <Text as="p" type="supporting" color="secondary" display="block">
+                {card.intro}
+              </Text>
               <ul className="flex flex-col gap-2">
                 {card.rows.map((row) => (
                   <li key={row.label}>
-                    <Link
-                      href={row.href}
-                      className="text-sm text-ink underline-offset-4 hover:underline"
-                    >
+                    <Link href={row.href} hasUnderline>
                       {row.label}
                     </Link>
                   </li>
@@ -173,34 +170,30 @@ export default function PhilippineCscHubPage() {
                 <ul className="flex flex-wrap gap-2 pt-2">
                   {card.chips.map((chip) => (
                     <li key={chip.label}>
-                      <Link
+                      <Button
+                        label={chip.label}
+                        variant="secondary"
+                        size="sm"
                         href={chip.href}
-                        className={cn(
-                          buttonVariants({ variant: "outline", size: "sm" }),
-                          "h-7 border-line text-graphite font-normal",
-                        )}
-                      >
-                        {chip.label}
-                      </Link>
+                      />
                     </li>
                   ))}
                 </ul>
               ) : null}
               {card.footerHref ? (
-                <Link
-                  href={card.footerHref}
-                  className={cn(
-                    buttonVariants({ variant: "default", size: "sm" }),
-                    "mt-2 w-fit bg-brass text-paper hover:bg-brass/90",
-                  )}
-                >
-                  Full module practice
-                </Link>
+                <div className="mt-2 w-fit">
+                  <Button
+                    label="Full module practice"
+                    variant="primary"
+                    size="sm"
+                    href={card.footerHref}
+                  />
+                </div>
               ) : null}
-            </CardContent>
+            </VStack>
           </Card>
         ))}
       </div>
-    </div>
+    </VStack>
   )
 }

@@ -1,9 +1,12 @@
 "use client"
 
-import Link from "next/link"
 import { useEffect, useState } from "react"
 import { ShapeStage } from "@/components/reasoning/ShapeStage"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button } from "@astryxdesign/core/Button"
+import { Heading } from "@astryxdesign/core/Heading"
+import { Link } from "@astryxdesign/core/Link"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 import { useStudyDesk } from "@/lib/use-study-desk"
 import { varyQuestion } from "@/lib/vary-question"
 import type { Lesson, Question } from "@/lib/types"
@@ -55,43 +58,56 @@ function PracticeItem({
   const showHint = hintMode === "open" || (hintMode === "after" && answered)
 
   return (
-    <div className="flex flex-col gap-4">
+    <VStack gap={4} align="stretch">
       {question.visual ? <ShapeStage visual={question.visual} /> : null}
-      <p className="text-sm leading-6">{question.prompt}</p>
+      <Text as="p" display="block">
+        {question.prompt}
+      </Text>
       {showHint ? (
-        <p className="text-sm leading-6 text-graphite">Hint: {question.hint}</p>
+        <Text as="p" type="supporting" color="secondary" display="block">
+          Hint: {question.hint}
+        </Text>
       ) : null}
       {hintMode === "closed" && !answered ? (
-        <details className="text-sm leading-6 text-graphite">
-          <summary>Hint</summary>
-          <p className="pt-2">{question.hint}</p>
+        <details>
+          <summary>
+            <Text type="supporting" color="secondary">
+              Hint
+            </Text>
+          </summary>
+          <Text as="p" display="block" className="pt-2">
+            {question.hint}
+          </Text>
         </details>
       ) : null}
       <ul className="flex flex-col gap-2">
         {question.choices.map((choice) => {
           const correct = choice.id === question.correctChoiceId
           const selected = choice.id === choiceId
+          const label =
+            choice.text +
+            (answered && selected && !correct ? " — not this one" : "") +
+            (answered && correct ? " — correct" : "")
           return (
             <li key={choice.id}>
               <Button
+                label={label}
                 type="button"
-                variant={answered && correct ? "default" : "outline"}
-                className="h-auto w-full justify-start px-4 py-2 text-left whitespace-normal"
-                disabled={answered}
+                variant={answered && correct ? "primary" : "secondary"}
+                width="100%"
+                isDisabled={answered}
                 onClick={() => select(choice.id)}
-              >
-                {choice.text}
-                {answered && selected && !correct ? " — not this one" : ""}
-                {answered && correct ? " — correct" : ""}
-              </Button>
+              />
             </li>
           )
         })}
       </ul>
       {answered ? (
-        <p className="text-sm leading-6">{question.explanation}</p>
+        <Text as="p" display="block">
+          {question.explanation}
+        </Text>
       ) : null}
-    </div>
+    </VStack>
   )
 }
 
@@ -135,138 +151,171 @@ export function ReasoningLesson({
   }
 
   return (
-    <article className="mx-auto flex max-w-2xl flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <p className="text-sm text-graphite">{moduleTitle}</p>
-        <h1 className="w-fit border-b-2 border-brass pb-1 font-serif text-2xl leading-8 text-ink">
-          {lesson.title}
-        </h1>
-        <p className="text-sm text-graphite">{lesson.topic}</p>
-        <p className="text-sm leading-6">
-          These are personal practice items, not official examination questions.
-          Learning mode has no timer.
-        </p>
-      </header>
+    <article className="mx-auto max-w-2xl">
+      <VStack gap={8} align="stretch">
+        <header>
+          <VStack gap={2} align="stretch">
+            <Text type="supporting" color="secondary" display="block">
+              {moduleTitle}
+            </Text>
+            <Heading level={1} className="w-fit border-b-2 border-accent pb-1">
+              {lesson.title}
+            </Heading>
+            <Text type="supporting" color="secondary" display="block">
+              {lesson.topic}
+            </Text>
+            <Text as="p" display="block">
+              These are personal practice items, not official examination questions.
+              Learning mode has no timer.
+            </Text>
+          </VStack>
+        </header>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-medium">Objectives</h2>
-        <ul className="flex list-disc flex-col gap-2 pl-4 text-sm leading-6">
-          {lesson.objectives.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </section>
+        <section>
+          <Heading level={2}>Objectives</Heading>
+          <ul className="mt-2 flex list-disc flex-col gap-2 pl-4">
+            {lesson.objectives.map((item) => (
+              <li key={item}>
+                <Text as="span">{item}</Text>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-medium">Explanation</h2>
-        <p className="text-sm leading-6">{lesson.explanation}</p>
-      </section>
+        <section>
+          <Heading level={2}>Explanation</Heading>
+          <Text as="p" display="block" className="mt-2">
+            {lesson.explanation}
+          </Text>
+        </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-medium">Rules</h2>
-        <ul className="flex list-disc flex-col gap-2 pl-4 text-sm leading-6">
-          {lesson.rules.map((rule) => (
-            <li key={rule}>{rule}</li>
-          ))}
-        </ul>
-      </section>
+        <section>
+          <Heading level={2}>Rules</Heading>
+          <ul className="mt-2 flex list-disc flex-col gap-2 pl-4">
+            {lesson.rules.map((rule) => (
+              <li key={rule}>
+                <Text as="span">{rule}</Text>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-sm font-medium">Example</h2>
-        {lesson.examples.map((example) => (
-          <div key={example.prompt} className="flex flex-col gap-2">
-            <p className="text-sm leading-6">{example.prompt}</p>
-            <ol className="flex list-decimal flex-col gap-2 pl-4 text-sm leading-6 text-graphite">
-              {example.steps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-            <p className="text-sm">Answer: {example.answer}</p>
+        <section>
+          <Heading level={2}>Example</Heading>
+          <VStack gap={4} align="stretch" className="mt-2">
+            {lesson.examples.map((example) => (
+              <div key={example.prompt}>
+                <Text as="p" display="block">
+                  {example.prompt}
+                </Text>
+                <ol className="mt-2 flex list-decimal flex-col gap-2 pl-4">
+                  {example.steps.map((step) => (
+                    <li key={step}>
+                      <Text as="span" color="secondary">
+                        {step}
+                      </Text>
+                    </li>
+                  ))}
+                </ol>
+                <Text as="p" display="block" className="mt-2">
+                  Answer: {example.answer}
+                </Text>
+              </div>
+            ))}
+          </VStack>
+        </section>
+
+        <section>
+          <Heading level={2}>Common mistakes</Heading>
+          <ul className="mt-2 flex list-disc flex-col gap-2 pl-4">
+            {lesson.mistakes.map((mistake) => (
+              <li key={mistake}>
+                <Text as="span">{mistake}</Text>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section>
+          <Heading level={2}>Guided practice</Heading>
+          <Text as="p" type="supporting" color="secondary" display="block" className="mt-2">
+            The hint stays open. Use it, then pick an answer.
+          </Text>
+          <div className="mt-4">
+            {guided ? (
+              <PracticeItem question={guided} hintMode="open" />
+            ) : (
+              <Text as="p" type="supporting" color="secondary">
+                No practice item is linked yet.
+              </Text>
+            )}
           </div>
-        ))}
-      </section>
+        </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-medium">Common mistakes</h2>
-        <ul className="flex list-disc flex-col gap-2 pl-4 text-sm leading-6">
-          {lesson.mistakes.map((mistake) => (
-            <li key={mistake}>{mistake}</li>
-          ))}
-        </ul>
-      </section>
+        <section>
+          <Heading level={2}>Independent practice</Heading>
+          <VStack gap={6} align="stretch" className="mt-4">
+            {independent.length > 0 ? (
+              independent.map((question) => (
+                <PracticeItem
+                  key={question.id}
+                  question={question}
+                  hintMode="closed"
+                />
+              ))
+            ) : (
+              <Text as="p" type="supporting" color="secondary" display="block">
+                This short lesson keeps the next item for the check below. A longer
+                set is on the practice page.
+              </Text>
+            )}
+            <Link href={`/practice/${lesson.moduleId}`} color="secondary" type="supporting">
+              Open the full practice set
+            </Link>
+          </VStack>
+        </section>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-sm font-medium">Guided practice</h2>
-        <p className="text-sm leading-6 text-graphite">
-          The hint stays open. Use it, then pick an answer.
-        </p>
-        {guided ? (
-          <PracticeItem question={guided} hintMode="open" />
-        ) : (
-          <p className="text-sm text-graphite">No practice item is linked yet.</p>
-        )}
-      </section>
+        <section>
+          <Heading level={2}>Short assessment</Heading>
+          <Text as="p" type="supporting" color="secondary" display="block" className="mt-2">
+            One item. The hint waits until you answer.
+          </Text>
+          <div className="mt-4">
+            {assessment ? (
+              <PracticeItem
+                question={assessment}
+                hintMode="after"
+                onScored={setScore}
+              />
+            ) : guided ? (
+              <Text as="p" display="block">
+                The guided item is the check for this lesson. Missed items go to
+                the mistake notebook.
+              </Text>
+            ) : null}
+            {score !== null ? (
+              <Text as="p" display="block" className="mt-2">
+                Score: {score ? "1" : "0"} of 1.
+              </Text>
+            ) : null}
+          </div>
+        </section>
 
-      <section className="flex flex-col gap-6">
-        <h2 className="text-sm font-medium">Independent practice</h2>
-        {independent.length > 0 ? (
-          independent.map((question) => (
-            <PracticeItem
-              key={question.id}
-              question={question}
-              hintMode="closed"
+        <VStack gap={4} align="start">
+          <Button label="Review mistakes" variant="secondary" href="/review" />
+          {done ? (
+            <Text type="supporting" color="secondary" display="block">
+              Marked complete on this desk.
+            </Text>
+          ) : (
+            <Button
+              label="Mark lesson complete"
+              variant="primary"
+              onClick={markComplete}
             />
-          ))
-        ) : (
-          <p className="text-sm leading-6 text-graphite">
-            This short lesson keeps the next item for the check below. A longer
-            set is on the practice page.
-          </p>
-        )}
-        <Link
-          href={`/practice/${lesson.moduleId}`}
-          className="text-sm text-graphite"
-        >
-          Open the full practice set
-        </Link>
-      </section>
-
-      <section className="flex flex-col gap-4">
-        <h2 className="text-sm font-medium">Short assessment</h2>
-        <p className="text-sm leading-6 text-graphite">
-          One item. The hint waits until you answer.
-        </p>
-        {assessment ? (
-          <PracticeItem
-            question={assessment}
-            hintMode="after"
-            onScored={setScore}
-          />
-        ) : guided ? (
-          <p className="text-sm leading-6">
-            The guided item is the check for this lesson. Missed items go to
-            the mistake notebook.
-          </p>
-        ) : null}
-        {score !== null ? (
-          <p className="text-sm leading-6">
-            Score: {score ? "1" : "0"} of 1.
-          </p>
-        ) : null}
-      </section>
-
-      <div className="flex flex-col items-start gap-4">
-        <Link href="/review" className={buttonVariants({ variant: "outline" })}>
-          Review mistakes
-        </Link>
-        {done ? (
-          <p className="text-sm text-graphite">Marked complete on this desk.</p>
-        ) : (
-          <Button type="button" onClick={markComplete}>
-            Mark lesson complete
-          </Button>
-        )}
-      </div>
+          )}
+        </VStack>
+      </VStack>
     </article>
   )
 }

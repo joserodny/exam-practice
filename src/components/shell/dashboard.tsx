@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import {
   Bar,
   BarChart,
@@ -13,9 +12,14 @@ import { getLesson, listModules } from "@/content/registry"
 import { continueTarget } from "@/lib/progress"
 import { useStudyDesk } from "@/lib/use-study-desk"
 import type { ModuleId } from "@/lib/types"
-import { buttonVariants } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Progress } from "@/components/ui/progress"
+import { Button } from "@astryxdesign/core/Button"
+import { Card } from "@astryxdesign/core/Card"
+import { Heading } from "@astryxdesign/core/Heading"
+import { Link } from "@astryxdesign/core/Link"
+import { ProgressBar } from "@astryxdesign/core/ProgressBar"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
+import { HStack } from "@astryxdesign/core/HStack"
 
 function moduleStart(
   modules: { id: ModuleId; lessons: { id: string; order: number }[] }[],
@@ -43,7 +47,11 @@ export function Dashboard() {
   const modules = listModules()
 
   if (!desk) {
-    return <p className="text-sm text-graphite">Opening your desk…</p>
+    return (
+      <Text as="p" type="supporting" color="secondary">
+        Opening your desk…
+      </Text>
+    )
   }
 
   const target = continueTarget(modules, desk.completed, desk.lastLesson)
@@ -61,97 +69,106 @@ export function Dashboard() {
   }))
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-8">
-      <header className="desk-sheet flex flex-col gap-4 border-t-2 border-t-brass p-6">
-        <p className="text-xs tracking-wide text-brass">Personal study desk</p>
-        <h1 className="font-serif text-3xl leading-9 text-ink">
-          {lesson ? lesson.title : "Start with a lesson"}
-        </h1>
+    <VStack gap={8} align="stretch" className="mx-auto max-w-3xl">
+      <header className="desk-sheet flex flex-col gap-4 border-t-2 border-t-accent p-6">
+        <Text type="label" color="accent" display="block">
+          Personal study desk
+        </Text>
+        <Heading level={1}>{lesson ? lesson.title : "Start with a lesson"}</Heading>
         {target && lesson ? (
-          <div className="flex flex-col items-start gap-2">
-            <Link
+          <VStack gap={2} align="start">
+            <Button
+              label="Continue learning"
+              variant="primary"
+              size="lg"
               href={`/learn/${target.moduleId}/${target.lessonId}`}
-              className={buttonVariants({
-                size: "lg",
-                className: "h-10 px-4",
-              })}
-            >
-              Continue learning
-            </Link>
-            <p className="text-sm text-graphite">
+            />
+            <Text as="p" type="supporting" color="secondary">
               {resume ? "Resume" : "Next"} · {titleFor(target.moduleId)}
-            </p>
-          </div>
+            </Text>
+          </VStack>
         ) : (
-          <p className="text-sm text-graphite">No lesson is on the desk yet.</p>
+          <Text as="p" type="supporting" color="secondary">
+            No lesson is on the desk yet.
+          </Text>
         )}
-        <dl className="grid grid-cols-3 gap-4 border-t border-line pt-4">
+        <dl className="grid grid-cols-3 gap-4 border-t border-border pt-4">
           <div>
-            <dt className="text-xs text-graphite">Lessons</dt>
-            <dd className="font-serif text-2xl text-ink">
+            <Text as="span" type="supporting" color="secondary" display="block">
+              Lessons
+            </Text>
+            <dd className="text-2xl font-semibold text-primary">
               {progress.lessonsDone}
-              <span className="text-base text-graphite">
+              <span className="text-base font-normal text-secondary">
                 /{progress.lessonsTotal}
               </span>
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-graphite">Answered</dt>
-            <dd className="font-serif text-2xl text-ink">
+            <Text as="span" type="supporting" color="secondary" display="block">
+              Answered
+            </Text>
+            <dd className="text-2xl font-semibold text-primary">
               {progress.questionsAnswered}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-graphite">Streak</dt>
-            <dd className="font-serif text-2xl text-ink">
+            <Text as="span" type="supporting" color="secondary" display="block">
+              Streak
+            </Text>
+            <dd className="text-2xl font-semibold text-primary">
               {progress.streak}
-              <span className="text-base text-graphite"> d</span>
+              <span className="text-base font-normal text-secondary"> d</span>
             </dd>
           </div>
         </dl>
       </header>
 
-      <Card className="desk-sheet rounded-sm shadow-none ring-0">
-        <CardHeader>
-          <CardTitle className="text-base font-medium text-ink">
-            Accuracy by module
-          </CardTitle>
-          <p className="text-sm text-graphite">{progress.accuracy}% overall</p>
-        </CardHeader>
-        <CardContent className="h-44">
+      <Card padding={4}>
+        <VStack gap={2} align="stretch">
+          <Heading level={2}>Accuracy by module</Heading>
+          <Text as="p" type="supporting" color="secondary">
+            {progress.accuracy}% overall
+          </Text>
+        </VStack>
+        <div className="mt-4 h-44">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chart} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
               <XAxis
                 dataKey="name"
-                tick={{ fill: "var(--graphite)", fontSize: 12 }}
-                axisLine={{ stroke: "var(--line)" }}
+                tick={{ fill: "var(--color-text-secondary)", fontSize: 12 }}
+                axisLine={{ stroke: "var(--color-border)" }}
                 tickLine={false}
               />
               <YAxis
                 domain={[0, 100]}
                 ticks={[0, 50, 100]}
                 width={32}
-                tick={{ fill: "var(--graphite)", fontSize: 12 }}
+                tick={{ fill: "var(--color-text-secondary)", fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
               />
               <Tooltip
-                cursor={{ fill: "var(--line)" }}
+                cursor={{ fill: "var(--color-background-muted)" }}
                 contentStyle={{
-                  background: "var(--card)",
-                  border: "1px solid var(--line)",
-                  borderRadius: 4,
-                  color: "var(--ink)",
+                  background: "var(--color-background-card)",
+                  border: "1px solid var(--color-border)",
+                  borderRadius: "var(--radius-inner)",
+                  color: "var(--color-text-primary)",
                   fontSize: 12,
                 }}
               />
-              <Bar dataKey="accuracy" fill="var(--brass)" maxBarSize={24} />
+              <Bar
+                dataKey="accuracy"
+                fill="var(--color-data-categorical-blue)"
+                maxBarSize={24}
+              />
             </BarChart>
           </ResponsiveContainer>
-        </CardContent>
+        </div>
       </Card>
 
-      <p className="text-sm leading-6 text-ink">
+      <Text as="p" display="block">
         {progress.strongestSubject &&
         progress.weakestSubject &&
         progress.strongestSubject !== progress.weakestSubject
@@ -159,55 +176,57 @@ export function Dashboard() {
           : progress.strongestSubject
             ? `Only ${titleFor(progress.strongestSubject)} has answers so far.`
             : "Answer a few items before this desk can compare subjects."}
-      </p>
+      </Text>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-sm font-medium text-ink">Modules</h2>
-        <ul className="flex flex-col gap-4">
+      <section>
+        <Heading level={2}>Modules</Heading>
+        <ul className="mt-4 flex flex-col gap-4">
           {progress.perModule.map((row) => {
             const percent =
               row.lessonsTotal === 0
                 ? 0
                 : Math.round((row.lessonsDone / row.lessonsTotal) * 100)
             return (
-              <li
-                key={row.moduleId}
-                className="desk-sheet flex flex-col gap-2 p-4"
-              >
-                <div className="flex items-baseline justify-between gap-4">
-                  <Link
-                    href={moduleStart(modules, row.moduleId)}
-                    className="font-serif text-base text-ink"
-                  >
+              <li key={row.moduleId} className="desk-sheet flex flex-col gap-2 p-4">
+                <HStack justify="between" align="end" gap={4}>
+                  <Link href={moduleStart(modules, row.moduleId)} weight="semibold">
                     {row.title}
                   </Link>
-                  <span className="text-xs text-graphite">
+                  <Text type="supporting" color="secondary">
                     {row.lessonsDone}/{row.lessonsTotal} lessons · {row.accuracy}%
-                  </span>
-                </div>
-                <Progress value={percent} aria-label={`${row.title} progress`} />
+                  </Text>
+                </HStack>
+                <ProgressBar
+                  label={`${row.title} progress`}
+                  value={percent}
+                  isLabelHidden
+                />
               </li>
             )
           })}
         </ul>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-medium text-ink">Recent sittings</h2>
+      <section>
+        <Heading level={2}>Recent sittings</Heading>
         {progress.recentResults.length === 0 ? (
-          <p className="text-sm text-graphite">No exam sittings yet.</p>
+          <Text as="p" type="supporting" color="secondary" display="block" className="mt-2">
+            No exam sittings yet.
+          </Text>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="mt-2 flex flex-col gap-2">
             {progress.recentResults.map((result) => (
-              <li key={result.id} className="text-sm text-graphite">
-                {result.score}/{result.total}
-                {result.moduleId ? ` · ${titleFor(result.moduleId)}` : ""} ·{" "}
-                {result.at.slice(0, 10)}
+              <li key={result.id}>
+                <Text type="supporting" color="secondary">
+                  {result.score}/{result.total}
+                  {result.moduleId ? ` · ${titleFor(result.moduleId)}` : ""} ·{" "}
+                  {result.at.slice(0, 10)}
+                </Text>
               </li>
             ))}
           </ul>
         )}
       </section>
-    </div>
+    </VStack>
   )
 }

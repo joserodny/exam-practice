@@ -1,8 +1,11 @@
 "use client"
 
-import Link from "next/link"
 import { useEffect } from "react"
-import { buttonVariants } from "@/components/ui/button"
+import { Button } from "@astryxdesign/core/Button"
+import { Heading } from "@astryxdesign/core/Heading"
+import { Link } from "@astryxdesign/core/Link"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 import { useStudyDesk } from "@/lib/use-study-desk"
 import type { Lesson } from "@/lib/types"
 
@@ -28,90 +31,109 @@ export function LessonView({
   }
 
   return (
-    <article className="mx-auto flex max-w-2xl flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <p className="text-sm text-graphite">{moduleTitle}</p>
-        <h1 className="w-fit border-b-2 border-brass pb-1 font-serif text-2xl leading-8 text-ink">
-          {lesson.title}
-        </h1>
-        <p className="text-sm text-graphite">{lesson.topic}</p>
-      </header>
+    <article className="mx-auto max-w-2xl">
+      <VStack gap={8} align="stretch">
+        <header>
+          <VStack gap={2} align="stretch">
+            <Text type="supporting" color="secondary" display="block">
+              {moduleTitle}
+            </Text>
+            <Heading level={1} className="w-fit border-b-2 border-accent pb-1">
+              {lesson.title}
+            </Heading>
+            <Text type="supporting" color="secondary" display="block">
+              {lesson.topic}
+            </Text>
+          </VStack>
+        </header>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-medium">Objectives</h2>
-        <ul className="flex list-disc flex-col gap-2 pl-4 text-sm leading-6">
-          {lesson.objectives.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </section>
+        <section>
+          <Heading level={2}>Objectives</Heading>
+          <ul className="mt-2 flex list-disc flex-col gap-2 pl-4">
+            {lesson.objectives.map((item) => (
+              <li key={item}>
+                <Text as="span">{item}</Text>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-medium">Explanation</h2>
-        <p className="text-sm leading-6">{lesson.explanation}</p>
-      </section>
+        <section>
+          <Heading level={2}>Explanation</Heading>
+          <Text as="p" display="block" className="mt-2">
+            {lesson.explanation}
+          </Text>
+        </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-medium">Rules</h2>
-        <ul className="flex list-disc flex-col gap-2 pl-4 text-sm leading-6">
-          {lesson.rules.map((rule) => (
-            <li key={rule}>{rule}</li>
-          ))}
-        </ul>
-      </section>
+        <section>
+          <Heading level={2}>Rules</Heading>
+          <ul className="mt-2 flex list-disc flex-col gap-2 pl-4">
+            {lesson.rules.map((rule) => (
+              <li key={rule}>
+                <Text as="span">{rule}</Text>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-sm font-medium">Examples</h2>
-        {lesson.examples.map((example) => (
-          <div key={example.prompt} className="flex flex-col gap-2">
-            <p className="text-sm leading-6">{example.prompt}</p>
-            <ol className="flex list-decimal flex-col gap-2 pl-4 text-sm leading-6 text-graphite">
-              {example.steps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-            <p className="text-sm">Answer: {example.answer}</p>
-          </div>
-        ))}
-      </section>
+        <section>
+          <Heading level={2}>Examples</Heading>
+          <VStack gap={4} align="stretch" className="mt-2">
+            {lesson.examples.map((example) => (
+              <div key={example.prompt}>
+                <Text as="p" display="block">
+                  {example.prompt}
+                </Text>
+                <ol className="mt-2 flex list-decimal flex-col gap-2 pl-4">
+                  {example.steps.map((step) => (
+                    <li key={step}>
+                      <Text as="span" color="secondary">
+                        {step}
+                      </Text>
+                    </li>
+                  ))}
+                </ol>
+                <Text as="p" display="block" className="mt-2">
+                  Answer: {example.answer}
+                </Text>
+              </div>
+            ))}
+          </VStack>
+        </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-medium">Common mistakes</h2>
-        <ul className="flex list-disc flex-col gap-2 pl-4 text-sm leading-6">
-          {lesson.mistakes.map((mistake) => (
-            <li key={mistake}>{mistake}</li>
-          ))}
-        </ul>
-      </section>
+        <section>
+          <Heading level={2}>Common mistakes</Heading>
+          <ul className="mt-2 flex list-disc flex-col gap-2 pl-4">
+            {lesson.mistakes.map((mistake) => (
+              <li key={mistake}>
+                <Text as="span">{mistake}</Text>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <div className="flex flex-col items-start gap-4">
-        {done ? (
-          <Link
-            href={`/practice/${lesson.moduleId}`}
-            className={buttonVariants({ size: "lg", className: "h-10 px-4" })}
-          >
-            Practice this topic
-          </Link>
-        ) : (
-          <button
-            type="button"
-            className={buttonVariants({ size: "lg", className: "h-10 px-4" })}
-            onClick={markComplete}
-          >
-            Mark complete
-          </button>
-        )}
-        {done ? (
-          <p className="text-sm text-graphite">Marked complete on this desk.</p>
-        ) : (
-          <Link
-            href={`/practice/${lesson.moduleId}`}
-            className="text-sm text-graphite"
-          >
-            Practice without marking complete
-          </Link>
-        )}
-      </div>
+        <VStack gap={4} align="start">
+          {done ? (
+            <Button
+              label="Practice this topic"
+              variant="primary"
+              size="lg"
+              href={`/practice/${lesson.moduleId}`}
+            />
+          ) : (
+            <Button label="Mark complete" variant="primary" size="lg" onClick={markComplete} />
+          )}
+          {done ? (
+            <Text type="supporting" color="secondary" display="block">
+              Marked complete on this desk.
+            </Text>
+          ) : (
+            <Link href={`/practice/${lesson.moduleId}`} color="secondary" type="supporting">
+              Practice without marking complete
+            </Link>
+          )}
+        </VStack>
+      </VStack>
     </article>
   )
 }

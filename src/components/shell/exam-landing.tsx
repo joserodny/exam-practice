@@ -1,15 +1,19 @@
 "use client"
 
-import Link from "next/link"
 import { useCallback, useEffect, useState } from "react"
 import { listModules } from "@/content/registry"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button } from "@astryxdesign/core/Button"
+import { NumberInput } from "@astryxdesign/core/NumberInput"
+import { Heading } from "@astryxdesign/core/Heading"
+import { Link } from "@astryxdesign/core/Link"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
+import { HStack } from "@astryxdesign/core/HStack"
 import {
   MOCK_MODULE_ORDER,
   DEFAULT_EXAM_SPEC,
   type ExamSpec,
   type ExamSpecOverrides,
-  parseOverridesFromStorage,
   totalMinutes,
   totalQuestions,
   getModuleSpec,
@@ -19,7 +23,6 @@ import {
   loadExamSpecOverrides,
   saveExamSpecOverrides,
 } from "@/lib/exam-sitting"
-import { cn } from "@/lib/utils"
 
 export function ExamLanding() {
   const [spec, setSpec] = useState<ExamSpec>(DEFAULT_EXAM_SPEC)
@@ -82,103 +85,101 @@ export function ExamLanding() {
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-medium text-ink">Exam sitting</h1>
-        <p className="text-sm leading-6 text-graphite">
-          Personal practice with configurable counts and clocks. This layout is
-          not an official Civil Service examination format. Items here are
-          study material, not official CSC questions.
-        </p>
+    <VStack gap={6} align="stretch" className="mx-auto max-w-2xl">
+      <header>
+        <VStack gap={2} align="stretch">
+          <Heading level={1}>Exam sitting</Heading>
+          <Text as="p" type="supporting" color="secondary" display="block">
+            Personal practice with configurable counts and clocks. This layout is
+            not an official Civil Service examination format. Items here are
+            study material, not official CSC questions.
+          </Text>
+        </VStack>
       </header>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-base font-medium text-ink">Module sittings</h2>
-        <ul className="flex flex-col gap-3">
+      <section>
+        <Heading level={2}>Module sittings</Heading>
+        <ul className="mt-4 flex flex-col gap-3">
           {MOCK_MODULE_ORDER.map((id) => {
             const mod = byId.get(id)
             if (!mod) return null
             const ms = getModuleSpec(id, spec)
             return (
-              <li
-                key={id}
-                className="flex flex-col gap-1 border-b border-line pb-3 last:border-0"
-              >
-                <Link href={`/exam/${id}`} className="text-sm font-medium text-ink">
+              <li key={id} className="flex flex-col gap-1 border-b border-border pb-3 last:border-0">
+                <Link href={`/exam/${id}`} weight="semibold">
                   {mod.title}
                 </Link>
-                <p className="text-xs text-graphite">
+                <Text type="supporting" color="secondary">
                   {ms.questionCount} items · {ms.minutes} minutes
-                </p>
+                </Text>
               </li>
             )
           })}
         </ul>
-        <Link
-          href="/exam/mock"
-          className={cn(buttonVariants(), "inline-flex w-fit")}
-        >
-          Full mock ({totalQuestions(spec)} items, {totalMinutes(spec)} minutes)
-        </Link>
+        <div className="mt-4 w-fit">
+          <Button
+            label={`Full mock (${totalQuestions(spec)} items, ${totalMinutes(spec)} minutes)`}
+            variant="primary"
+            href="/exam/mock"
+          />
+        </div>
       </section>
 
-      <section className="flex flex-col gap-4 border-t border-line pt-6">
-        <h2 className="text-base font-medium text-ink">Exam settings</h2>
-        <p className="text-xs leading-5 text-graphite">
+      <section className="border-t border-border pt-6">
+        <Heading level={2}>Exam settings</Heading>
+        <Text as="p" type="supporting" color="secondary" display="block" className="mt-2">
           Override question counts and minutes per module. Empty or invalid
           values use defaults. Positive integers only.
-        </p>
-        <div className="flex flex-col gap-4">
+        </Text>
+        <VStack gap={4} align="stretch" className="mt-4">
           {MOCK_MODULE_ORDER.map((id) => {
             const mod = byId.get(id)
             return (
               <fieldset key={id} className="flex flex-col gap-2">
-                <legend className="text-sm text-ink">{mod?.title ?? id}</legend>
-                <div className="flex flex-wrap gap-4">
-                  <label className="flex flex-col gap-1 text-xs text-graphite">
-                    Questions
-                    <input
-                      type="number"
-                      min={1}
-                      className="w-24 rounded-lg border border-line bg-paper px-2 py-1 text-sm text-ink"
-                      value={draft[id].q}
-                      onChange={(e) =>
-                        setDraft((d) => ({
-                          ...d,
-                          [id]: { ...d[id], q: e.target.value },
-                        }))
-                      }
-                    />
-                  </label>
-                  <label className="flex flex-col gap-1 text-xs text-graphite">
-                    Minutes
-                    <input
-                      type="number"
-                      min={1}
-                      className="w-24 rounded-lg border border-line bg-paper px-2 py-1 text-sm text-ink"
-                      value={draft[id].m}
-                      onChange={(e) =>
-                        setDraft((d) => ({
-                          ...d,
-                          [id]: { ...d[id], m: e.target.value },
-                        }))
-                      }
-                    />
-                  </label>
-                </div>
+                <legend>
+                  <Text weight="semibold">{mod?.title ?? id}</Text>
+                </legend>
+                <HStack gap={4} className="flex-wrap">
+                  <NumberInput
+                    label="Questions"
+                    value={Number.parseInt(draft[id].q, 10) || null}
+                    onChange={(value) =>
+                      setDraft((d) => ({
+                        ...d,
+                        [id]: {
+                          ...d[id],
+                          q: value == null ? "" : String(value),
+                        },
+                      }))
+                    }
+                    min={1}
+                    width={96}
+                  />
+                  <NumberInput
+                    label="Minutes"
+                    value={Number.parseInt(draft[id].m, 10) || null}
+                    onChange={(value) =>
+                      setDraft((d) => ({
+                        ...d,
+                        [id]: {
+                          ...d[id],
+                          m: value == null ? "" : String(value),
+                        },
+                      }))
+                    }
+                    min={1}
+                    width={96}
+                  />
+                </HStack>
               </fieldset>
             )
           })}
-        </div>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <Button type="button" onClick={applyDraft}>
-            Save settings
-          </Button>
-          <Button type="button" variant="ghost" onClick={resetDefaults}>
-            Reset to defaults
-          </Button>
-        </div>
+        </VStack>
+        <HStack gap={2} className="mt-4 flex-wrap">
+          <Button label="Save settings" variant="primary" onClick={applyDraft} />
+          <Button label="Reset to defaults" variant="ghost" onClick={resetDefaults} />
+        </HStack>
       </section>
-    </div>
+    </VStack>
   )
 }

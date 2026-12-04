@@ -2,17 +2,17 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { ShapeStage } from "@/components/reasoning/ShapeStage"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Badge } from "@astryxdesign/core/Badge"
+import { Button } from "@astryxdesign/core/Button"
+import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog"
+import { Blockquote } from "@astryxdesign/core/Blockquote"
+import { Tab, TabList } from "@astryxdesign/core/TabList"
+import { CheckboxInput } from "@astryxdesign/core/CheckboxInput"
+import { NumberInput } from "@astryxdesign/core/NumberInput"
+import { Heading } from "@astryxdesign/core/Heading"
+import { Text } from "@astryxdesign/core/Text"
+import { HStack } from "@astryxdesign/core/HStack"
+import { VStack } from "@astryxdesign/core/VStack"
 import { useStudyDesk } from "@/lib/use-study-desk"
 import { varyQuestion } from "@/lib/vary-question"
 import type { Module, Question } from "@/lib/types"
@@ -26,6 +26,16 @@ function questionsForModule(module: Module, topicFilter?: string | null) {
   if (!topicFilter) return module.questions
   const filtered = module.questions.filter((item) => item.topic === topicFilter)
   return filtered.length > 0 ? filtered : module.questions
+}
+
+function choiceVariant(
+  show: boolean,
+  correct: boolean,
+  selected: boolean,
+): "primary" | "secondary" | "ghost" {
+  if (show && correct) return "primary"
+  if (selected) return "secondary"
+  return "secondary"
 }
 
 function shuffleQuestions(list: Question[]) {
@@ -61,6 +71,7 @@ export function PracticeDesk({
   const { desk, reload, store } = useStudyDesk()
   const [index, setIndex] = useState(0)
   const [choiceId, setChoiceId] = useState<string | null>(null)
+  const [tab, setTab] = useState("learn")
   const question = questions[index]
 
   useEffect(() => {
@@ -92,34 +103,42 @@ export function PracticeDesk({
   }
 
   if (!question) {
-    return <p className="text-sm text-graphite">This module has no practice items yet.</p>
+    return (
+      <Text as="p" type="supporting" color="secondary">
+        This module has no practice items yet.
+      </Text>
+    )
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <p className="text-sm text-graphite">{module.title}</p>
-        <h1 className="w-fit border-b-2 border-brass pb-1 text-2xl font-medium text-ink">
-          Practice
-        </h1>
-        <p className="text-sm leading-6 text-graphite">
-          Personal practice items, not official examination questions. The
-          order is shuffled each time you open this set. Number and letter
-          sequences also get fresh values. The rule stays the same.
-          {topicFilter ? (
-            <>
-              {" "}
-              Filter: <span className="text-ink">{topicFilter}</span>
-            </>
-          ) : null}
-        </p>
+    <VStack gap={6} align="stretch" className="mx-auto max-w-2xl">
+      <header>
+        <VStack gap={2} align="stretch">
+          <Text type="supporting" color="secondary" display="block">
+            {module.title}
+          </Text>
+          <Heading level={1} className="w-fit border-b-2 border-accent pb-1">
+            Practice
+          </Heading>
+          <Text as="p" type="supporting" color="secondary" display="block">
+            Personal practice items, not official examination questions. The
+            order is shuffled each time you open this set. Number and letter
+            sequences also get fresh values. The rule stays the same.
+            {topicFilter ? (
+              <>
+                {" "}
+                Filter: <Text as="span" color="primary">{topicFilter}</Text>
+              </>
+            ) : null}
+          </Text>
+        </VStack>
       </header>
-      <Tabs defaultValue="learn">
-        <TabsList variant="line">
-          <TabsTrigger value="learn">Learning</TabsTrigger>
-          <TabsTrigger value="practice">Practice</TabsTrigger>
-        </TabsList>
-        <TabsContent value="learn" className="flex flex-col gap-6 pt-4">
+      <TabList value={tab} onChange={setTab} hasDivider>
+        <Tab value="learn" label="Learning" />
+        <Tab value="practice" label="Practice" />
+      </TabList>
+      {tab === "learn" && (
+        <div className="flex flex-col gap-6 pt-4">
           <LearnPane
             module={module}
             question={question}
@@ -142,12 +161,14 @@ export function PracticeDesk({
                 : null
             }
           />
-        </TabsContent>
-        <TabsContent value="practice" className="pt-4">
+        </div>
+      )}
+      {tab === "practice" && (
+        <div className="pt-4">
           <PracticePane key={topicKey} module={module} questions={questions} />
-        </TabsContent>
-      </Tabs>
-    </div>
+        </div>
+      )}
+    </VStack>
   )
 }
 
@@ -175,70 +196,73 @@ function LearnPane({
   onNext: (() => void) | null
 }) {
   const passage = passageFor(module, question)
+  const [hintOpen, setHintOpen] = useState(false)
   return (
     <>
-      <div className="flex items-center gap-2">
-        <Badge variant="outline">{question.difficulty}</Badge>
-        <span className="text-xs text-graphite">
+      <HStack gap={2} align="center">
+        <Badge label={question.difficulty} variant="neutral" />
+        <Text type="supporting" color="secondary">
           {index + 1} of {total}
-        </span>
-      </div>
+        </Text>
+      </HStack>
       {passage && (
-        <blockquote className="border-l-2 border-brass pl-4">
-          <p className="font-serif text-base leading-7">{passage.body}</p>
-        </blockquote>
+        <Blockquote>
+          <Text as="p" type="large" display="block">
+            {passage.body}
+          </Text>
+        </Blockquote>
       )}
       {question.visual ? <ShapeStage visual={question.visual} /> : null}
-      <p className="font-serif text-base leading-7">{question.prompt}</p>
+      <Text as="p" type="large" display="block">
+        {question.prompt}
+      </Text>
       <ul className="flex flex-col gap-2">
         {question.choices.map((choice) => {
           const selected = choiceId === choice.id
           const correct = choice.id === question.correctChoiceId
           const show = choiceId !== null
+          const label =
+            choice.text +
+            (show && selected && !correct ? " — not this one" : "") +
+            (show && correct ? " — correct" : "")
           return (
             <li key={choice.id}>
               <Button
+                label={label}
                 type="button"
-                variant={show && correct ? "default" : "outline"}
-                className="h-auto w-full justify-start px-4 py-2 text-left whitespace-normal"
-                disabled={choiceId !== null}
+                variant={choiceVariant(show, correct, selected)}
+                width="100%"
+                isDisabled={choiceId !== null}
                 onClick={() => onSelect(choice.id)}
-              >
-                {choice.text}
-                {show && selected && !correct ? " — not this one" : ""}
-                {show && correct ? " — correct" : ""}
-              </Button>
+              />
             </li>
           )
         })}
       </ul>
-      {choiceId && <p className="text-sm leading-6">{question.explanation}</p>}
-      <div className="flex flex-wrap items-center gap-2">
-        <Dialog>
-          <DialogTrigger render={<Button variant="ghost" type="button" />}>
-            Hint
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Hint</DialogTitle>
-              <DialogDescription>{question.hint}</DialogDescription>
-            </DialogHeader>
-          </DialogContent>
-        </Dialog>
-        <Button type="button" variant="ghost" onClick={onBookmark}>
-          {bookmarked ? "Bookmarked" : "Bookmark"}
-        </Button>
-        {choiceId && (
-          <Button type="button" onClick={onRetry}>
-            Retry
-          </Button>
-        )}
+      {choiceId && (
+        <Text as="p" display="block">
+          {question.explanation}
+        </Text>
+      )}
+      <HStack gap={2} align="center" className="flex-wrap">
+        <Button label="Hint" variant="ghost" onClick={() => setHintOpen(true)} />
+        <Button
+          label={bookmarked ? "Bookmarked" : "Bookmark"}
+          variant="ghost"
+          onClick={onBookmark}
+        />
+        {choiceId && <Button label="Retry" variant="primary" onClick={onRetry} />}
         {onNext && (
-          <Button type="button" variant="ghost" onClick={onNext}>
-            Next item
-          </Button>
+          <Button label="Next item" variant="ghost" onClick={onNext} />
         )}
-      </div>
+      </HStack>
+      <Dialog isOpen={hintOpen} onOpenChange={setHintOpen}>
+        <DialogHeader
+          title="Hint"
+          subtitle={question.hint}
+          onOpenChange={setHintOpen}
+        />
+      </Dialog>
     </>
   )
 }
@@ -305,7 +329,11 @@ function PracticePane({
   }, [endsAt, now])
 
   if (questions.length === 0) {
-    return <p className="text-sm text-graphite">This module has no practice items yet.</p>
+    return (
+      <Text as="p" type="supporting" color="secondary">
+        This module has no practice items yet.
+      </Text>
+    )
   }
 
   if (!started) {
@@ -321,86 +349,98 @@ function PracticePane({
           setEndsAt(useTimer ? Date.now() + minutes * 60 * 1000 : null)
         }}
       >
-        <p className="text-sm leading-6 text-graphite">
+        <Text as="p" type="supporting" color="secondary" display="block">
           Answer the set, then submit. Feedback waits until then. A timer is optional.
-        </p>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={useTimer}
-            onChange={(event) => setUseTimer(event.target.checked)}
-          />
-          Use a timer
-        </label>
+        </Text>
+        <CheckboxInput
+          label="Use a timer"
+          value={useTimer}
+          onChange={(checked) => setUseTimer(checked)}
+        />
         {useTimer && (
-          <label className="flex flex-col gap-1 text-xs text-graphite">
-            Minutes
-            <input
-              type="number"
-              min={1}
-              value={minutes}
-              onChange={(event) => setMinutes(Number(event.target.value) || 1)}
-              className="w-24 rounded-lg border border-line bg-paper px-2 py-1 text-sm text-ink"
-            />
-          </label>
+          <NumberInput
+            label="Minutes"
+            value={minutes}
+            onChange={setMinutes}
+            min={1}
+            width={96}
+          />
         )}
-        <Button type="submit">Start practice</Button>
+        <Button label="Start practice" type="submit" variant="primary" />
       </form>
     )
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <VStack gap={6} align="stretch">
       {useTimer && endsAt && (
-        <p className="text-sm tabular-nums text-ink">Time left {remaining}</p>
+        <Text as="p" display="block" hasTabularNumbers>
+          Time left {remaining}
+        </Text>
       )}
-      {questions.map((question, index) => {
+      {questions.map((question, qIndex) => {
         const passage = passageFor(module, question)
         const chosen = answers[question.id] ?? null
         return (
-          <section key={question.id} id={question.id} className="flex flex-col gap-3">
-            <p className="text-xs text-graphite">
-              {index + 1}. {question.topic}
-            </p>
-            {passage && (
-              <blockquote className="border-l-2 border-brass pl-4">
-                <p className="font-serif text-base leading-7">{passage.body}</p>
-              </blockquote>
-            )}
-            {question.visual ? <ShapeStage visual={question.visual} /> : null}
-            <p className="font-serif text-base leading-7">{question.prompt}</p>
-            <ul className="flex flex-col gap-2">
-              {question.choices.map((choice) => {
-                const selected = chosen === choice.id
-                const show = submitted
-                const correct = choice.id === question.correctChoiceId
-                return (
-                  <li key={choice.id}>
-                    <Button
-                      type="button"
-                      variant={show && correct ? "default" : selected ? "secondary" : "outline"}
-                      className="h-auto w-full justify-start px-4 py-2 text-left whitespace-normal"
-                      disabled={submitted}
-                      onClick={() =>
-                        setAnswers((current) => ({ ...current, [question.id]: choice.id }))
-                      }
-                    >
-                      {choice.text}
-                    </Button>
-                  </li>
-                )
-              })}
-            </ul>
-            {submitted && <p className="text-sm leading-6">{question.explanation}</p>}
+          <section key={question.id} id={question.id}>
+            <VStack gap={3} align="stretch">
+              <Text type="supporting" color="secondary">
+                {qIndex + 1}. {question.topic}
+              </Text>
+              {passage && (
+                <Blockquote>
+                  <Text as="p" type="large" display="block">
+                    {passage.body}
+                  </Text>
+                </Blockquote>
+              )}
+              {question.visual ? <ShapeStage visual={question.visual} /> : null}
+              <Text as="p" type="large" display="block">
+                {question.prompt}
+              </Text>
+              <ul className="flex flex-col gap-2">
+                {question.choices.map((choice) => {
+                  const selected = chosen === choice.id
+                  const show = submitted
+                  const correct = choice.id === question.correctChoiceId
+                  return (
+                    <li key={choice.id}>
+                      <Button
+                        label={choice.text}
+                        type="button"
+                        variant={choiceVariant(show, correct, selected)}
+                        width="100%"
+                        isDisabled={submitted}
+                        onClick={() =>
+                          setAnswers((current) => ({
+                            ...current,
+                            [question.id]: choice.id,
+                          }))
+                        }
+                      />
+                    </li>
+                  )
+                })}
+              </ul>
+              {submitted && (
+                <Text as="p" display="block">
+                  {question.explanation}
+                </Text>
+              )}
+            </VStack>
           </section>
         )
       })}
       {!submitted ? (
-        <Button type="button" onClick={() => setSubmitted(true)}>
-          Submit practice
-        </Button>
+        <Button
+          label="Submit practice"
+          type="button"
+          variant="primary"
+          onClick={() => setSubmitted(true)}
+        />
       ) : (
         <Button
+          label="Practice again"
           type="button"
           variant="ghost"
           onClick={() => {
@@ -409,10 +449,8 @@ function PracticePane({
             setSubmitted(false)
             setAnswers({})
           }}
-        >
-          Practice again
-        </Button>
+        />
       )}
-    </div>
+    </VStack>
   )
 }

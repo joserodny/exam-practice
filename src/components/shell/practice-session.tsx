@@ -2,19 +2,23 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { ShapeStage } from "@/components/reasoning/ShapeStage"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Badge } from "@astryxdesign/core/Badge"
+import { Button } from "@astryxdesign/core/Button"
+import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog"
+import { Blockquote } from "@astryxdesign/core/Blockquote"
+import { Tab, TabList } from "@astryxdesign/core/TabList"
+import { Heading } from "@astryxdesign/core/Heading"
+import { Text } from "@astryxdesign/core/Text"
+import { HStack } from "@astryxdesign/core/HStack"
+import { VStack } from "@astryxdesign/core/VStack"
 import { useStudyDesk } from "@/lib/use-study-desk"
-import type { Module, Passage, Question } from "@/lib/types"
+import type { Module, Passage } from "@/lib/types"
+
+function choiceVariant(show: boolean, correct: boolean, selected: boolean) {
+  if (show && correct) return "primary" as const
+  if (show && selected && !correct) return "secondary" as const
+  return "secondary" as const
+}
 
 export function PracticeSession({
   module,
@@ -27,6 +31,8 @@ export function PracticeSession({
   const { desk, reload, store } = useStudyDesk()
   const [index, setIndex] = useState(0)
   const [choiceId, setChoiceId] = useState<string | null>(null)
+  const [tab, setTab] = useState("learn")
+  const [hintOpen, setHintOpen] = useState(false)
   const question = questions[index]
   const passage = useMemo(
     () => passages.find((item) => item.id === question?.passageId) ?? null,
@@ -65,116 +71,116 @@ export function PracticeSession({
 
   if (!question) {
     return (
-      <p className="text-sm text-graphite">
+      <Text as="p" type="supporting" color="secondary">
         This module has no practice items yet.
-      </p>
+      </Text>
     )
   }
 
   const bookmarked = desk?.bookmarks.includes(question.id) ?? false
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <p className="text-sm text-graphite">{module.title}</p>
-        <h1 className="text-2xl font-medium text-ink">Learning mode</h1>
-        <p className="text-sm text-graphite">
-          No timer. Feedback is immediate. These are practice items, not official
-          examination questions.
-        </p>
+    <VStack gap={6} align="stretch" className="mx-auto max-w-2xl">
+      <header>
+        <VStack gap={2} align="stretch">
+          <Text type="supporting" color="secondary" display="block">
+            {module.title}
+          </Text>
+          <Heading level={1}>Learning mode</Heading>
+          <Text as="p" type="supporting" color="secondary" display="block">
+            No timer. Feedback is immediate. These are practice items, not official
+            examination questions.
+          </Text>
+        </VStack>
       </header>
-      <Tabs defaultValue="learn">
-        <TabsList variant="line">
-          <TabsTrigger value="learn">Learning</TabsTrigger>
-          <TabsTrigger value="timed">Timed</TabsTrigger>
-        </TabsList>
-        <TabsContent value="learn" className="flex flex-col gap-6 pt-4">
-          <div className="flex items-center gap-2">
-            <Badge variant="outline">{question.difficulty}</Badge>
-            <span className="text-xs text-graphite">
+      <TabList value={tab} onChange={setTab} hasDivider>
+        <Tab value="learn" label="Learning" />
+        <Tab value="timed" label="Timed" />
+      </TabList>
+      {tab === "learn" && (
+        <VStack gap={6} align="stretch" className="pt-4">
+          <HStack gap={2} align="center">
+            <Badge label={question.difficulty} variant="neutral" />
+            <Text type="supporting" color="secondary">
               {index + 1} of {questions.length}
-            </span>
-          </div>
+            </Text>
+          </HStack>
           {passage && (
-            <blockquote className="border-l-2 border-brass pl-4">
-              <p className="font-serif text-base leading-7">{passage.body}</p>
-            </blockquote>
+            <Blockquote>
+              <Text as="p" type="large" display="block">
+                {passage.body}
+              </Text>
+            </Blockquote>
           )}
           {question.visual ? <ShapeStage visual={question.visual} /> : null}
-          <p className="text-sm leading-6">{question.prompt}</p>
+          <Text as="p" display="block">
+            {question.prompt}
+          </Text>
           <ul className="flex flex-col gap-2">
             {question.choices.map((choice) => {
               const selected = choiceId === choice.id
               const correct = choice.id === question.correctChoiceId
               const show = choiceId !== null
+              const label =
+                choice.text +
+                (show && selected && !correct ? " — not this one" : "") +
+                (show && correct ? " — correct" : "")
               return (
                 <li key={choice.id}>
                   <Button
+                    label={label}
                     type="button"
-                    variant={show && correct ? "default" : "outline"}
-                    className="h-auto w-full justify-start px-4 py-2 text-left"
-                    disabled={choiceId !== null}
+                    variant={choiceVariant(show, correct, selected)}
+                    width="100%"
+                    isDisabled={choiceId !== null}
                     onClick={() => select(choice.id)}
-                  >
-                    {choice.text}
-                    {show && selected && !correct ? " — not this one" : ""}
-                    {show && correct ? " — correct" : ""}
-                  </Button>
+                  />
                 </li>
               )
             })}
           </ul>
           {choiceId && (
-            <p className="text-sm leading-6">{question.explanation}</p>
+            <Text as="p" display="block">
+              {question.explanation}
+            </Text>
           )}
-          <div className="flex flex-wrap items-center gap-2">
-            <Dialog>
-              <DialogTrigger render={<Button variant="ghost" type="button" />}>
-                Hint
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Hint</DialogTitle>
-                  <DialogDescription>{question.hint}</DialogDescription>
-                </DialogHeader>
-              </DialogContent>
-            </Dialog>
+          <HStack gap={2} align="center" className="flex-wrap">
+            <Button label="Hint" variant="ghost" onClick={() => setHintOpen(true)} />
             <Button
-              type="button"
+              label={bookmarked ? "Bookmarked" : "Bookmark"}
               variant="ghost"
               onClick={() => {
                 store.toggleBookmark(question.id)
                 reload()
               }}
-            >
-              {bookmarked ? "Bookmarked" : "Bookmark"}
-            </Button>
-            {choiceId && (
-              <Button type="button" onClick={retry}>
-                Retry
-              </Button>
-            )}
+            />
+            {choiceId && <Button label="Retry" variant="primary" onClick={retry} />}
             {index < questions.length - 1 && (
               <Button
-                type="button"
+                label="Next item"
                 variant="ghost"
                 onClick={() => {
                   setIndex((value) => value + 1)
                   setChoiceId(null)
                 }}
-              >
-                Next item
-              </Button>
+              />
             )}
-          </div>
-        </TabsContent>
-        <TabsContent value="timed" className="pt-4">
-          <p className="text-sm leading-6 text-graphite">
-            Timed practice is not on this desk yet. Stay in learning mode until
-            the exam sitting is wired.
-          </p>
-        </TabsContent>
-      </Tabs>
-    </div>
+          </HStack>
+        </VStack>
+      )}
+      {tab === "timed" && (
+        <Text as="p" type="supporting" color="secondary" display="block" className="pt-4">
+          Timed practice is not on this desk yet. Stay in learning mode until the exam
+          sitting is wired.
+        </Text>
+      )}
+      <Dialog isOpen={hintOpen} onOpenChange={setHintOpen}>
+        <DialogHeader
+          title="Hint"
+          subtitle={question.hint}
+          onOpenChange={setHintOpen}
+        />
+      </Dialog>
+    </VStack>
   )
 }

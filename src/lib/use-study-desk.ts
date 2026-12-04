@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react"
 import { listModules } from "@/content/registry"
 import { deriveProgress } from "@/lib/progress"
 import { localProgressStore } from "@/lib/storage"
+import { SYNC_APPLIED_EVENT } from "@/lib/sync"
 import type {
   LessonRef,
   PlannerOverride,
@@ -45,6 +46,14 @@ export function useStudyDesk() {
 
   useEffect(() => {
     reload()
+  }, [reload])
+
+  useEffect(() => {
+    function onSynced() {
+      reload()
+    }
+    window.addEventListener(SYNC_APPLIED_EVENT, onSynced)
+    return () => window.removeEventListener(SYNC_APPLIED_EVENT, onSynced)
   }, [reload])
 
   return { desk, reload, store: localProgressStore }

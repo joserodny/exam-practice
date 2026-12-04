@@ -4,7 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { ShapeStage } from "@/components/reasoning/ShapeStage"
 import { getModule, getQuestion } from "@/content/registry"
-import { Button } from "@/components/ui/button"
+import { Button } from "@astryxdesign/core/Button"
+import { Blockquote } from "@astryxdesign/core/Blockquote"
+import { Text } from "@astryxdesign/core/Text"
+import { Heading } from "@astryxdesign/core/Heading"
 import { getModuleSpec } from "@/lib/exam-spec"
 import {
   type ActiveSitting,
@@ -87,45 +90,49 @@ function QuestionPane({
 }: QuestionPaneProps) {
   return (
     <article className="flex flex-col gap-4 pb-24">
-      <div className="flex flex-wrap items-center gap-2 text-xs text-graphite">
-        <span>{module.title}</span>
-        <span>
+      <div className="flex flex-wrap items-center gap-2">
+        <Text type="supporting" color="secondary">
+          {module.title}
+        </Text>
+        <Text type="supporting" color="secondary">
           Item {index + 1} of {total}
-        </span>
+        </Text>
       </div>
       {passage && (
-        <blockquote className="border-l-2 border-brass pl-4">
-          <p className="font-serif text-base leading-7">{passage.body}</p>
-        </blockquote>
+        <Blockquote>
+          <Text as="p" type="large" display="block">
+            {passage.body}
+          </Text>
+        </Blockquote>
       )}
       {question.visual ? <ShapeStage visual={question.visual} /> : null}
-      <p className="text-sm leading-6 text-ink">{question.prompt}</p>
+      <Text as="p" display="block">
+        {question.prompt}
+      </Text>
       <ul className="flex flex-col gap-2">
         {question.choices.map((choice) => {
           const selected = choiceId === choice.id
           return (
             <li key={choice.id}>
               <Button
+                label={choice.text}
                 type="button"
-                variant={selected ? "default" : "outline"}
-                className="h-auto w-full justify-start px-4 py-2 text-left"
-                disabled={locked}
+                variant={selected ? "primary" : "secondary"}
+                width="100%"
+                isDisabled={locked}
                 onClick={() => onChoose(choice.id)}
-              >
-                {choice.text}
-              </Button>
+              />
             </li>
           )
         })}
       </ul>
       <Button
+        label={marked ? "Unmark review" : "Mark for review"}
         type="button"
         variant="ghost"
-        disabled={locked}
+        isDisabled={locked}
         onClick={onToggleMark}
-      >
-        {marked ? "Unmark review" : "Mark for review"}
-      </Button>
+      />
     </article>
   )
 }
@@ -156,8 +163,8 @@ function NavGrid({
             type="button"
             disabled={locked}
             className={cn(
-              "min-w-8 rounded border border-line px-2 py-1 text-xs",
-              i === currentIndex && "border-brass bg-brass/20 text-ink",
+              "min-w-8 rounded border border-border px-2 py-1 text-xs",
+              i === currentIndex && "border-accent bg-accent-muted text-primary",
               answered && "font-medium",
               review && "underline",
             )}
@@ -259,15 +266,21 @@ function SittingFooter({
   onPrimary: () => void
 }) {
   return (
-    <footer className="fixed inset-x-0 bottom-0 border-t border-line bg-paper px-4 py-3">
+    <footer className="fixed inset-x-0 bottom-0 border-t border-border bg-body px-4 py-3">
       <div className="mx-auto flex max-w-2xl items-center justify-between gap-4">
-        <p className="text-sm tabular-nums text-ink">{clockLabel}</p>
-        <p className="text-xs text-graphite">
+        <Text as="p" hasTabularNumbers display="block">
+          {clockLabel}
+        </Text>
+        <Text type="supporting" color="secondary">
           {answered} / {total} answered
-        </p>
-        <Button type="button" disabled={locked} onClick={onPrimary}>
-          {primaryLabel}
-        </Button>
+        </Text>
+        <Button
+          label={primaryLabel}
+          type="button"
+          variant="primary"
+          isDisabled={locked}
+          onClick={onPrimary}
+        />
       </div>
     </footer>
   )
@@ -313,14 +326,18 @@ export function ExamModuleSession({ moduleId }: { moduleId: ModuleId }) {
   const clock = useExamClock(sitting ? endsAt : null, onExpire)
 
   if (!module || !ready || !sitting) {
-    return <p className="text-sm text-graphite">Loading sitting…</p>
+    return (
+      <Text as="p" type="supporting" color="secondary">
+        Loading sitting…
+      </Text>
+    )
   }
 
   if (sitting.questionIds.length === 0) {
     return (
-      <p className="text-sm text-graphite">
+      <Text as="p" type="supporting" color="secondary">
         This module has no practice items yet.
-      </p>
+      </Text>
     )
   }
 
@@ -328,7 +345,9 @@ export function ExamModuleSession({ moduleId }: { moduleId: ModuleId }) {
   const question = getQuestion(questionId)
   if (!question) {
     return (
-      <p className="text-sm text-graphite">This item could not be loaded.</p>
+      <Text as="p" type="supporting" color="secondary">
+        This item could not be loaded.
+      </Text>
     )
   }
 
@@ -347,10 +366,14 @@ export function ExamModuleSession({ moduleId }: { moduleId: ModuleId }) {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
       <header className="flex flex-col gap-2">
-        <p className="text-sm text-graphite">Timed module sitting</p>
-        <h1 className="text-xl font-medium text-ink">{module.title}</h1>
+        <Text type="supporting" color="secondary" display="block">
+          Timed module sitting
+        </Text>
+        <Heading level={1}>{module.title}</Heading>
         {bankNote && (
-          <p className="text-xs leading-5 text-graphite">{bankNote}</p>
+          <Text type="supporting" color="secondary" display="block">
+            {bankNote}
+          </Text>
         )}
       </header>
 
@@ -452,7 +475,11 @@ export function ExamMockSession() {
   const clock = useExamClock(sitting && moduleState ? endsAt : null, onExpire)
 
   if (!ready || !sitting || !moduleState || !module) {
-    return <p className="text-sm text-graphite">Loading mock sitting…</p>
+    return (
+      <Text as="p" type="supporting" color="secondary">
+        Loading mock sitting…
+      </Text>
+    )
   }
 
   if (moduleState.questionIds.length === 0) {
@@ -467,7 +494,9 @@ export function ExamMockSession() {
   const question = getQuestion(questionId)
   if (!question) {
     return (
-      <p className="text-sm text-graphite">This item could not be loaded.</p>
+      <Text as="p" type="supporting" color="secondary">
+        This item could not be loaded.
+      </Text>
     )
   }
 
@@ -515,12 +544,14 @@ export function ExamMockSession() {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
       <header className="flex flex-col gap-2">
-        <p className="text-sm text-graphite">
+        <Text type="supporting" color="secondary" display="block">
           Full mock · section {moduleIndex + 1} of {moduleTotal}
-        </p>
-        <h1 className="text-xl font-medium text-ink">{module.title}</h1>
+        </Text>
+        <Heading level={1}>{module.title}</Heading>
         {bankNote && (
-          <p className="text-xs leading-5 text-graphite">{bankNote}</p>
+          <Text type="supporting" color="secondary" display="block">
+            {bankNote}
+          </Text>
         )}
       </header>
 
@@ -565,13 +596,17 @@ export function ExamMockSession() {
           onPrimary={submitAll}
         />
       ) : (
-        <footer className="fixed inset-x-0 bottom-0 border-t border-line bg-paper px-4 py-3">
+        <footer className="fixed inset-x-0 bottom-0 border-t border-border bg-body px-4 py-3">
           <div className="mx-auto flex max-w-2xl items-center justify-between gap-4">
-            <p className="text-sm tabular-nums text-ink">{clock.label}</p>
-            <p className="text-xs text-graphite">
+            <Text as="p" hasTabularNumbers display="block">
+              {clock.label}
+            </Text>
+            <Text type="supporting" color="secondary">
               {answered} / {moduleState.questionIds.length} answered
-            </p>
-            <p className="text-xs text-graphite">Next section when time ends</p>
+            </Text>
+            <Text type="supporting" color="secondary">
+              Next section when time ends
+            </Text>
           </div>
         </footer>
       )}
