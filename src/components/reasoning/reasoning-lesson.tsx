@@ -8,7 +8,19 @@ import { Link } from "@astryxdesign/core/Link"
 import { Text } from "@astryxdesign/core/Text"
 import { VStack } from "@astryxdesign/core/VStack"
 import { useStudyDesk } from "@/lib/use-study-desk"
+import { varyQuestion } from "@/lib/vary-question"
 import type { Lesson, Question } from "@/lib/types"
+
+function shuffleQuestions(list: Question[]) {
+  const next = list.map((question) => varyQuestion(question))
+  for (let i = next.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1))
+    const swap = next[i]
+    next[i] = next[j]
+    next[j] = swap
+  }
+  return next
+}
 
 function PracticeItem({
   question,
@@ -109,9 +121,17 @@ export function ReasoningLesson({
   questions: Question[]
 }) {
   const { desk, reload, store } = useStudyDesk()
-  const ordered = lesson.practiceIds
+  const linked = lesson.practiceIds
     .map((id) => questions.find((item) => item.id === id))
     .filter((item): item is Question => item !== undefined)
+  const [pack, setPack] = useState(() => ({
+    id: lesson.id,
+    ordered: shuffleQuestions(linked),
+  }))
+  if (pack.id !== lesson.id) {
+    setPack({ id: lesson.id, ordered: shuffleQuestions(linked) })
+  }
+  const ordered = pack.ordered
   const guided = ordered[0]
   const assessment =
     ordered.length > 1 ? ordered[ordered.length - 1] : undefined
