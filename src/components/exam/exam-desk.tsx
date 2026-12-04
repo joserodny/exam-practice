@@ -1,10 +1,14 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import Link from "next/link"
 import { ShapeStage } from "@/components/reasoning/ShapeStage"
 import { getQuestion, listModules } from "@/content/registry"
-import { Button } from "@/components/ui/button"
+import { Button } from "@astryxdesign/core/Button"
+import { Blockquote } from "@astryxdesign/core/Blockquote"
+import { Heading } from "@astryxdesign/core/Heading"
+import { Link } from "@astryxdesign/core/Link"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
 import {
   DEFAULT_EXAM_SPEC,
   MOCK_MODULE_ORDER,
@@ -263,7 +267,11 @@ export function ExamDesk({ launch }: { launch?: "mock" | ModuleId } = {}) {
   }
 
   if (!ready) {
-    return <p className="text-sm text-graphite">Opening the sitting…</p>
+    return (
+      <Text as="p" type="supporting" color="secondary">
+        Opening the sitting…
+      </Text>
+    )
   }
 
   if (!paper) {
@@ -288,22 +296,22 @@ export function ExamDesk({ launch }: { launch?: "mock" | ModuleId } = {}) {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
       <header className="flex flex-col gap-2">
-        <p className="text-sm text-graphite">
+        <Text type="supporting" color="secondary" display="block">
           {paper.kind === "mock" ? "Full mock" : "Module drill"} · personal practice
-        </p>
-        <h1 className="text-xl font-medium text-ink">
+        </Text>
+        <Heading level={1}>
           {question ? listModules().find((mod) => mod.id === question.moduleId)?.title : "Sitting"}
-        </h1>
-        <p className="text-sm tabular-nums text-ink" aria-live="polite">
+        </Heading>
+        <Text as="p" hasTabularNumbers display="block" aria-live="polite">
           {formatRemaining(ms)}
-        </p>
-        <p className="text-xs text-graphite">
+        </Text>
+        <Text type="supporting" color="secondary" display="block">
           {answered} answered · {unanswered} unanswered · {paper.marked.length} marked
-        </p>
+        </Text>
         {paper.notes.map((note) => (
-          <p key={note} className="text-xs leading-5 text-graphite">
+          <Text key={note} type="supporting" color="secondary" display="block">
             {note} This drill uses the items the bank actually has.
-          </p>
+          </Text>
         ))}
       </header>
       <nav aria-label="Questions" className="flex flex-wrap gap-2">
@@ -315,9 +323,9 @@ export function ExamDesk({ launch }: { launch?: "mock" | ModuleId } = {}) {
               key={id}
               type="button"
               className={cn(
-                "min-w-8 rounded border border-line px-2 py-1 text-xs",
-                index === paper.index && "border-brass text-ink",
-                chosen && "bg-secondary",
+                "min-w-8 rounded border border-border px-2 py-1 text-xs",
+                index === paper.index && "border-accent text-primary",
+                chosen && "bg-muted",
                 marked && "underline",
               )}
               onClick={() => patch({ index })}
@@ -330,34 +338,32 @@ export function ExamDesk({ launch }: { launch?: "mock" | ModuleId } = {}) {
       </nav>
       {question && (
         <article className="flex flex-col gap-4">
-          <p className="text-xs text-graphite">
+          <Text type="supporting" color="secondary" display="block">
             {paper.index + 1} of {paper.questionIds.length} · {question.topic}
-          </p>
+          </Text>
           {question.passageId && (
             <PassageBody moduleId={question.moduleId} passageId={question.passageId} />
           )}
           {question.visual ? <ShapeStage visual={question.visual} /> : null}
-          <p className="font-serif text-base leading-7">{question.prompt}</p>
+          <Text as="p" type="large" display="block">
+            {question.prompt}
+          </Text>
           <ul className="flex flex-col gap-2">
             {question.choices.map((choice) => {
               const selected = paper.answers[question.id] === choice.id
               return (
                 <li key={choice.id}>
                   <Button
+                    label={choice.text}
                     type="button"
-                    variant="outline"
-                    className={cn(
-                      "h-auto w-full justify-start px-4 py-2 text-left",
-                      selected && "border-brass",
-                    )}
+                    variant={selected ? "primary" : "secondary"}
+                    width="100%"
                     onClick={() =>
                       patch({
                         answers: { ...paper.answers, [question.id]: choice.id },
                       })
                     }
-                  >
-                    {choice.text}
-                  </Button>
+                  />
                 </li>
               )
             })}
@@ -366,6 +372,7 @@ export function ExamDesk({ launch }: { launch?: "mock" | ModuleId } = {}) {
       )}
       <div className="flex flex-wrap items-center gap-2">
         <Button
+          label="Skip"
           type="button"
           variant="ghost"
           onClick={() =>
@@ -373,10 +380,13 @@ export function ExamDesk({ launch }: { launch?: "mock" | ModuleId } = {}) {
               index: (paper.index + 1) % paper.questionIds.length,
             })
           }
-        >
-          Skip
-        </Button>
+        />
         <Button
+          label={
+            question && paper.marked.includes(question.id)
+              ? "Unmark"
+              : "Mark for review"
+          }
           type="button"
           variant="ghost"
           onClick={() => {
@@ -386,26 +396,34 @@ export function ExamDesk({ launch }: { launch?: "mock" | ModuleId } = {}) {
             else marked.add(question.id)
             patch({ marked: [...marked] })
           }}
-        >
-          {question && paper.marked.includes(question.id) ? "Unmark" : "Mark for review"}
-        </Button>
+        />
         {confirming ? (
           <div className="flex flex-col gap-2">
-            <p className="text-sm leading-6">
-              Submit this sitting? {unanswered} blank {unanswered === 1 ? "answer stays" : "answers stay"} blank.
-              Blank answers are not marked wrong.
-            </p>
-            <Button type="button" onClick={() => finish(paper)}>
-              Submit sitting
-            </Button>
-            <Button type="button" variant="ghost" onClick={() => setConfirming(false)}>
-              Return to questions
-            </Button>
+            <Text as="p" display="block">
+              Submit this sitting? {unanswered} blank{" "}
+              {unanswered === 1 ? "answer stays" : "answers stay"} blank. Blank
+              answers are not marked wrong.
+            </Text>
+            <Button
+              label="Submit sitting"
+              type="button"
+              variant="primary"
+              onClick={() => finish(paper)}
+            />
+            <Button
+              label="Return to questions"
+              type="button"
+              variant="ghost"
+              onClick={() => setConfirming(false)}
+            />
           </div>
         ) : (
-          <Button type="button" onClick={() => setConfirming(true)}>
-            Submit
-          </Button>
+          <Button
+            label="Submit"
+            type="button"
+            variant="primary"
+            onClick={() => setConfirming(true)}
+          />
         )}
       </div>
     </div>
@@ -424,9 +442,11 @@ function PassageBody({
     ?.passages.find((item) => item.id === passageId)
   if (!passage) return null
   return (
-    <blockquote className="border-l-2 border-brass pl-4">
-      <p className="font-serif text-base leading-7">{passage.body}</p>
-    </blockquote>
+    <Blockquote>
+      <Text as="p" type="large" display="block">
+        {passage.body}
+      </Text>
+    </Blockquote>
   )
 }
 
@@ -446,21 +466,21 @@ function Setup({
   }, [])
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-8">
+    <VStack gap={8} align="stretch" className="mx-auto max-w-2xl">
       <header className="flex flex-col gap-2">
-        <h1 className="w-fit border-b-2 border-brass pb-1 text-2xl font-medium text-ink">
+        <Heading level={1} className="w-fit border-b-2 border-accent pb-1">
           Exam
-        </h1>
-        <p className="text-sm leading-6 text-graphite">
+        </Heading>
+        <Text as="p" type="supporting" color="secondary" display="block">
           Personal practice. The counts below are your recollection, not an official timetable:
           basic abstract {RECALL["basic-abstract"]}, reading {RECALL.reading}, advanced abstract{" "}
           {RECALL["advanced-abstract"]}, grammar {RECALL.grammar}, management {RECALL.management}.
           A full mock is {totalMinutes(spec)} minutes. If a bank is shorter, the drill uses the
           whole bank and shows that count.
-        </p>
+        </Text>
       </header>
       <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-medium">Module drill</h2>
+        <Heading level={2}>Module drill</Heading>
         <ul className="flex flex-col gap-3">
           {MOCK_MODULE_ORDER.map((id) => {
             const mod = modules.find((item) => item.id === id)
@@ -468,24 +488,27 @@ function Setup({
             const configured = getModuleSpec(id, spec)
             const actual = Math.min(configured.questionCount, mod.questions.length)
             return (
-              <li key={id} className="flex flex-col items-start gap-1 border-b border-line pb-3">
-                <p className="text-sm text-ink">{mod.title}</p>
-                <p className="text-xs text-graphite">
+              <li key={id} className="flex flex-col items-start gap-1 border-b border-border pb-3">
+                <Text weight="semibold" display="block">
+                  {mod.title}
+                </Text>
+                <Text type="supporting" color="secondary" display="block">
                   Recalled {RECALL[id]}. This drill: {actual} items, {configured.minutes} min.
-                </p>
-                <Button type="button" variant="outline" onClick={() => onModule(id)}>
-                  Start {mod.title}
-                </Button>
+                </Text>
+                <Button
+                  label={`Start ${mod.title}`}
+                  type="button"
+                  variant="secondary"
+                  onClick={() => onModule(id)}
+                />
               </li>
             )
           })}
         </ul>
-        <Button type="button" onClick={onMock}>
-          Start full mock
-        </Button>
+        <Button label="Start full mock" type="button" variant="primary" onClick={onMock} />
       </section>
       {detail && <ResultView detail={detail} />}
-    </div>
+    </VStack>
   )
 }
 
@@ -493,15 +516,15 @@ export function ResultView({ detail }: { detail: ExamDetail }) {
   const minutes = Math.floor(detail.timeUsedSeconds / 60)
   const seconds = detail.timeUsedSeconds % 60
   return (
-    <section className="flex flex-col gap-4 border-t border-line pt-6">
-      <h2 className="text-base font-medium text-ink">Result</h2>
-      <p className="text-sm leading-6">
+    <section className="flex flex-col gap-4 border-t border-border pt-6">
+      <Heading level={2}>Result</Heading>
+      <Text as="p" display="block">
         Score {detail.score} / {detail.total}. Correct {detail.correct}. Incorrect{" "}
         {detail.incorrect}. Blank {detail.blank}. Accuracy {detail.accuracy}%. Time {minutes}m{" "}
         {seconds}s. Average {detail.averageSeconds}s per question.
-      </p>
+      </Text>
       <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium">By topic</h3>
+        <Heading level={3}>By topic</Heading>
         <ul className="flex flex-col gap-1 text-sm">
           {detail.byTopic.map((row) => (
             <li key={`${row.moduleId}-${row.topic}`}>
@@ -511,7 +534,7 @@ export function ResultView({ detail }: { detail: ExamDetail }) {
         </ul>
       </div>
       <div className="flex flex-col gap-2">
-        <h3 className="text-sm font-medium">By difficulty</h3>
+        <Heading level={3}>By difficulty</Heading>
         <ul className="flex flex-col gap-1 text-sm">
           {detail.byDifficulty.map((row) => (
             <li key={row.difficulty}>
@@ -521,16 +544,16 @@ export function ResultView({ detail }: { detail: ExamDetail }) {
         </ul>
       </div>
       {detail.recommendation && (
-        <p className="text-sm leading-6">
+        <Text as="p" display="block">
           Lesson to review:{" "}
           <Link
             href={`/learn/${detail.recommendation.moduleId}/${detail.recommendation.lessonId}`}
-            className="border-b-2 border-brass"
+            hasUnderline
           >
             {detail.recommendation.title}
           </Link>{" "}
           ({detail.recommendation.topic})
-        </p>
+        </Text>
       )}
     </section>
   )

@@ -1,9 +1,14 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
 import { isModuleId, listModules } from "@/content/registry"
-import { Button } from "@/components/ui/button"
+import { Button } from "@astryxdesign/core/Button"
+import { NumberInput } from "@astryxdesign/core/NumberInput"
+import { Heading } from "@astryxdesign/core/Heading"
+import { Link } from "@astryxdesign/core/Link"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
+import { HStack } from "@astryxdesign/core/HStack"
 import { formatLocalDate } from "@/lib/progress"
 import {
   DEFAULT_PLANNER_SLOTS,
@@ -71,7 +76,11 @@ export default function PlannerPage() {
   }
 
   if (!week) {
-    return <p className="text-sm text-graphite">Opening the week…</p>
+    return (
+      <Text as="p" type="supporting" color="secondary">
+        Opening the week…
+      </Text>
+    )
   }
 
   const studyDates = dates.filter((_, index) => week.slots[index] !== "rest")
@@ -80,20 +89,22 @@ export default function PlannerPage() {
   const keptMinutes = doneCount * week.goalMinutes
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="w-fit border-b-2 border-brass pb-1 text-2xl font-medium text-ink">
-          Planner
-        </h1>
-        <p className="text-sm leading-6 text-graphite">
-          Default week: Mon basic abstract, Tue reading, Wed grammar, Thu advanced abstract, Fri
-          management, Sat review, Sun rest. Edits stay on this desk.
-        </p>
+    <VStack gap={6} align="stretch" className="mx-auto max-w-2xl">
+      <header>
+        <VStack gap={2} align="stretch">
+          <Heading level={1} className="w-fit border-b-2 border-accent pb-1">
+            Planner
+          </Heading>
+          <Text as="p" type="supporting" color="secondary" display="block">
+            Default week: Mon basic abstract, Tue reading, Wed grammar, Thu advanced abstract, Fri
+            management, Sat review, Sun rest. Edits stay on this desk.
+          </Text>
+        </VStack>
       </header>
-      <p className="text-sm leading-6">
+      <Text as="p" display="block">
         This week: {doneCount} of {studyDates.length} study days done. {keptMinutes} of{" "}
         {plannedMinutes} minutes at your daily goal.
-      </p>
+      </Text>
       <form
         className="flex items-end gap-2"
         onSubmit={(event) => {
@@ -103,17 +114,14 @@ export default function PlannerPage() {
           save({ ...week, goalMinutes: goal })
         }}
       >
-        <label className="flex flex-col gap-1 text-xs text-graphite">
-          Daily goal in minutes
-          <input
-            type="number"
-            min={1}
-            value={goalDraft}
-            onChange={(event) => setGoalDraft(event.target.value)}
-            className="w-24 rounded-lg border border-line bg-paper px-2 py-1 text-sm text-ink"
-          />
-        </label>
-        <Button type="submit">Save goal</Button>
+        <NumberInput
+          label="Daily goal in minutes"
+          value={Number.parseInt(goalDraft, 10) || null}
+          onChange={(value) => setGoalDraft(value == null ? "" : String(value))}
+          min={1}
+          width={96}
+        />
+        <Button label="Save goal" type="submit" variant="primary" />
       </form>
       <ul className="flex flex-col gap-4">
         {DAY_LABELS.map((label, index) => {
@@ -126,15 +134,17 @@ export default function PlannerPage() {
               ? "/review"
               : null
           return (
-            <li key={date} className="flex flex-col gap-2 border-b border-line pb-4">
-              <p className="text-sm text-ink">
+            <li key={date} className="flex flex-col gap-2 border-b border-border pb-4">
+              <Text weight="semibold" display="block">
                 {label} · {date}
                 {done ? " · done" : ""}
-              </p>
-              <label className="flex flex-col gap-1 text-xs text-graphite">
-                Session
+              </Text>
+              <label className="flex flex-col gap-1">
+                <Text type="supporting" color="secondary">
+                  Session
+                </Text>
                 <select
-                  className="rounded-lg border border-line bg-paper px-2 py-1 text-sm text-ink"
+                  className="rounded-lg border border-border bg-body px-2 py-1 text-sm text-primary"
                   value={slot}
                   onChange={(event) => {
                     const slots = [...week.slots]
@@ -151,14 +161,14 @@ export default function PlannerPage() {
                   <option value="rest">Rest</option>
                 </select>
               </label>
-              <div className="flex flex-wrap gap-2">
+              <HStack gap={2} className="flex-wrap">
                 {href && (
-                  <Link href={href} className="text-sm text-ink">
+                  <Link href={href} color="primary">
                     Open session
                   </Link>
                 )}
                 <Button
-                  type="button"
+                  label={done ? `Undo ${label}` : `Mark ${label} done`}
                   variant="ghost"
                   onClick={() => {
                     const doneDates = done
@@ -166,21 +176,17 @@ export default function PlannerPage() {
                       : [...week.doneDates, date]
                     save({ ...week, doneDates })
                   }}
-                >
-                  {done ? `Undo ${label}` : `Mark ${label} done`}
-                </Button>
-              </div>
+                />
+              </HStack>
             </li>
           )
         })}
       </ul>
       <Button
-        type="button"
+        label="Reset week"
         variant="ghost"
         onClick={() => save({ ...week, slots: [...DEFAULT_PLANNER_SLOTS] })}
-      >
-        Reset week
-      </Button>
-    </div>
+      />
+    </VStack>
   )
 }

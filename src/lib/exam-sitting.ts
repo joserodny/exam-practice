@@ -7,6 +7,7 @@ import {
   type ExamSpec,
 } from "@/lib/exam-spec"
 import { storageKeys } from "@/lib/storage"
+import { notifyLocalStorageWrite } from "@/lib/sync"
 import type { ModuleId, Question } from "@/lib/types"
 
 export type SittingMode = "module" | "mock"
@@ -62,6 +63,7 @@ function readJson<T>(key: string, fallback: T): T {
 function writeJson(key: string, value: unknown) {
   if (typeof window === "undefined") return
   window.localStorage.setItem(key, JSON.stringify(value))
+  notifyLocalStorageWrite()
 }
 
 export function loadExamSpecOverrides(): ExamSpec {
@@ -76,6 +78,7 @@ export function saveExamSpecOverrides(
   if (!overrides) {
     if (typeof window !== "undefined") {
       window.localStorage.removeItem(storageKeys.examSpecOverrides)
+      notifyLocalStorageWrite()
     }
     return
   }
@@ -92,6 +95,7 @@ export function saveActiveSitting(sitting: ActiveSitting | null) {
   if (!sitting) {
     if (typeof window !== "undefined") {
       window.localStorage.removeItem(storageKeys.activeSitting)
+      notifyLocalStorageWrite()
     }
     return
   }

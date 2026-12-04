@@ -2,7 +2,11 @@
 
 import { useMemo, useState } from "react"
 import { getQuestion, isModuleId, listModules } from "@/content/registry"
-import { Button } from "@/components/ui/button"
+import { Button } from "@astryxdesign/core/Button"
+import { Heading } from "@astryxdesign/core/Heading"
+import { Text } from "@astryxdesign/core/Text"
+import { VStack } from "@astryxdesign/core/VStack"
+import { HStack } from "@astryxdesign/core/HStack"
 import { listMastered, setMastered } from "@/lib/storage"
 import { useStudyDesk } from "@/lib/use-study-desk"
 import type { ModuleId, Question } from "@/lib/types"
@@ -28,7 +32,11 @@ export default function ReviewPage() {
   }, [modules, moduleId])
 
   if (!desk) {
-    return <p className="text-sm text-graphite">Opening your desk…</p>
+    return (
+      <Text as="p" type="supporting" color="secondary">
+        Opening your desk…
+      </Text>
+    )
   }
 
   const mastered = masteredIds.length > 0 ? masteredIds : listMastered()
@@ -73,21 +81,25 @@ export default function ReviewPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="w-fit border-b-2 border-brass pb-1 text-2xl font-medium text-ink">
-          Review
-        </h1>
-        <p className="text-sm leading-6 text-graphite">
-          Wrong answers stay here until you retry them correctly. Bookmarks stay until you remove
-          them.
-        </p>
+    <VStack gap={6} align="stretch" className="mx-auto max-w-2xl">
+      <header>
+        <VStack gap={2} align="stretch">
+          <Heading level={1} className="w-fit border-b-2 border-accent pb-1">
+            Review
+          </Heading>
+          <Text as="p" type="supporting" color="secondary" display="block">
+            Wrong answers stay here until you retry them correctly. Bookmarks stay until you remove
+            them.
+          </Text>
+        </VStack>
       </header>
-      <div className="flex flex-wrap gap-4">
-        <label className="flex flex-col gap-1 text-xs text-graphite">
-          Show
+      <HStack gap={4} className="flex-wrap">
+        <label className="flex flex-col gap-1">
+          <Text type="supporting" color="secondary">
+            Show
+          </Text>
           <select
-            className="rounded-lg border border-line bg-paper px-2 py-1 text-sm text-ink"
+            className="rounded-lg border border-border bg-body px-2 py-1 text-sm text-primary"
             value={view}
             onChange={(event) => setView(event.target.value as View)}
           >
@@ -96,10 +108,12 @@ export default function ReviewPage() {
             <option value="bookmarks">Bookmarks</option>
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-xs text-graphite">
-          Module
+        <label className="flex flex-col gap-1">
+          <Text type="supporting" color="secondary">
+            Module
+          </Text>
           <select
-            className="rounded-lg border border-line bg-paper px-2 py-1 text-sm text-ink"
+            className="rounded-lg border border-border bg-body px-2 py-1 text-sm text-primary"
             value={moduleId}
             onChange={(event) => {
               const value = event.target.value
@@ -115,10 +129,12 @@ export default function ReviewPage() {
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-xs text-graphite">
-          Topic
+        <label className="flex flex-col gap-1">
+          <Text type="supporting" color="secondary">
+            Topic
+          </Text>
           <select
-            className="rounded-lg border border-line bg-paper px-2 py-1 text-sm text-ink"
+            className="rounded-lg border border-border bg-body px-2 py-1 text-sm text-primary"
             value={topic}
             onChange={(event) => setTopic(event.target.value)}
           >
@@ -130,38 +146,40 @@ export default function ReviewPage() {
             ))}
           </select>
         </label>
-      </div>
+      </HStack>
       {questions.length === 0 ? (
-        <p className="text-sm text-graphite">Nothing in this list.</p>
+        <Text as="p" type="supporting" color="secondary">
+          Nothing in this list.
+        </Text>
       ) : (
         <ul className="flex flex-col gap-4">
           {questions.map((question) => {
             const open = retryId === question.id
             const isMastered = mastered.includes(question.id)
             return (
-              <li key={question.id} className="flex flex-col gap-2 border-b border-line pb-4">
-                <p className="text-xs text-graphite">
+              <li key={question.id} className="flex flex-col gap-2 border-b border-border pb-4">
+                <Text type="supporting" color="secondary">
                   {question.moduleId} · {question.topic}
-                </p>
-                <p className="font-serif text-base leading-7">{question.prompt}</p>
-                <p className="text-xs text-graphite">
+                </Text>
+                <Text as="p" type="large" display="block">
+                  {question.prompt}
+                </Text>
+                <Text type="supporting" color="secondary">
                   Incorrect {incorrectCount(question.id)}
                   {isMastered ? " · Mastered" : ""}
-                </p>
-                <div className="flex flex-wrap gap-2">
+                </Text>
+                <HStack gap={2} className="flex-wrap">
                   <Button
-                    type="button"
-                    variant="outline"
+                    label={open ? "Close retry" : "Retry"}
+                    variant="secondary"
                     onClick={() => {
                       setRetryId(open ? null : question.id)
                       setChoiceId(null)
                       setRetryNote(null)
                     }}
-                  >
-                    {open ? "Close retry" : "Retry"}
-                  </Button>
+                  />
                   <Button
-                    type="button"
+                    label={isMastered ? "Mastered" : "Mark mastered"}
                     variant="ghost"
                     onClick={() => {
                       const next = !isMastered
@@ -170,45 +188,49 @@ export default function ReviewPage() {
                       setMasteredIds(listMastered())
                       reload()
                     }}
-                  >
-                    {isMastered ? "Mastered" : "Mark mastered"}
-                  </Button>
+                  />
                   <Button
-                    type="button"
+                    label={
+                      desk.bookmarks.includes(question.id) ? "Bookmarked" : "Bookmark"
+                    }
                     variant="ghost"
                     onClick={() => {
                       store.toggleBookmark(question.id)
                       reload()
                     }}
-                  >
-                    {desk.bookmarks.includes(question.id) ? "Bookmarked" : "Bookmark"}
-                  </Button>
-                </div>
+                  />
+                </HStack>
                 {open && (
-                  <div className="flex flex-col gap-2">
+                  <VStack gap={2} align="stretch">
                     {question.choices.map((choice) => (
                       <Button
                         key={choice.id}
-                        type="button"
-                        variant="outline"
-                        className="h-auto w-full justify-start px-4 py-2 text-left"
+                        label={
+                          (choiceId === choice.id ? "Selected: " : "") + choice.text
+                        }
+                        variant="secondary"
+                        width="100%"
                         onClick={() => setChoiceId(choice.id)}
-                      >
-                        {choiceId === choice.id ? "Selected: " : ""}
-                        {choice.text}
-                      </Button>
+                      />
                     ))}
-                    <Button type="button" onClick={() => submitRetry(question)} disabled={!choiceId}>
-                      Submit retry
-                    </Button>
-                    {retryNote && <p className="text-sm leading-6">{retryNote}</p>}
-                  </div>
+                    <Button
+                      label="Submit retry"
+                      variant="primary"
+                      isDisabled={!choiceId}
+                      onClick={() => submitRetry(question)}
+                    />
+                    {retryNote && (
+                      <Text as="p" display="block">
+                        {retryNote}
+                      </Text>
+                    )}
+                  </VStack>
                 )}
               </li>
             )
           })}
         </ul>
       )}
-    </div>
+    </VStack>
   )
 }
