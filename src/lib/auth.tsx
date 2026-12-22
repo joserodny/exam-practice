@@ -22,6 +22,7 @@ type AuthContextValue = {
   loading: boolean
   configured: boolean
   syncing: boolean
+  syncError: string | null
   signIn: (email: string, password: string) => Promise<string | null>
   signUp: (email: string, password: string) => Promise<string | null>
   signOut: () => Promise<void>
@@ -32,6 +33,7 @@ const AuthContext = createContext<AuthContextValue>({
   loading: true,
   configured: false,
   syncing: false,
+  syncError: null,
   signIn: async () => "Supabase is not configured.",
   signUp: async () => "Supabase is not configured.",
   signOut: async () => {},
@@ -56,6 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(configured)
   const [syncing, setSyncing] = useState(false)
+  const [syncError, setSyncError] = useState<string | null>(null)
   const pushTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const userIdRef = useRef<string | null>(null)
 
@@ -63,10 +66,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const supabase = getSupabaseClient()
     if (!supabase) return
     setSyncing(true)
+    setSyncError(null)
     try {
       await pullOrSeedUserState(supabase, userId)
-    } catch {
-      // Offline or RLS — local progress remains usable
+    } catch (error) {
+      setSyncError(error instanceof Error ? error.message : "Could not sync study progress.")
     } finally {
       setSyncing(false)
     }
@@ -79,6 +83,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!supabase) return
       void pushUserState(supabase, userId).catch(() => {})
     }, 800)
+  }, [])
+
+  const syncNow = useCallback((userId: string) => {
+    const supabase = getSupabaseClient()
+    if (!supabase || !navigator.onLine) return
+    setSyncing(true)
+    setSyncError(null)
+    void pushUserState(supabase, userId)
+      .catch((error: unknown) => setSyncError(error instanceof Error ? error.message : "Could not sync study progress."))
+      .finally(() => setSyncing(false))
   }, [])
 
   useEffect(() => {
@@ -118,6 +132,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!user) return
 
+    function onOnline() {
+      const userId = userIdRef.current
+      if (userId) syncNow(userId)
+    }
+
     function onLocalWrite() {
       const userId = userIdRef.current
       if (!userId) return
@@ -125,11 +144,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     window.addEventListener(STORAGE_CHANGE_EVENT, onLocalWrite)
+    window.addEventListener("online", onOnline)
     return () => {
       window.removeEventListener(STORAGE_CHANGE_EVENT, onLocalWrite)
+      window.removeEventListener("online", onOnline)
       if (pushTimer.current) clearTimeout(pushTimer.current)
     }
-  }, [user, schedulePush])
+  }, [user, schedulePush, syncNow])
 
   const signIn = useCallback(async (email: string, password: string) => {
     const supabase = getSupabaseClient()
@@ -162,6 +183,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loading,
         configured,
         syncing,
+        syncError,
         signIn,
         signUp,
         signOut,

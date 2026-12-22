@@ -22,7 +22,7 @@ import { useAuth } from "@/lib/auth"
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const { theme, toggleTheme } = useTheme()
-  const { user, configured, signOut } = useAuth()
+  const { user, configured, syncing, syncError, signOut } = useAuth()
   const [wide, setWide] = useState(true)
   const [mounted, setMounted] = useState(false)
   const [authOpen, setAuthOpen] = useState(false)
@@ -73,6 +73,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <>
                   {user ? (
                     <>
+                      <Text as="span" type="supporting" color="secondary" display="inline">
+                        {syncError ? "Sync issue" : syncing ? "Syncing…" : "Synced"}
+                      </Text>
                       <Text
                         as="span"
                         type="supporting"
