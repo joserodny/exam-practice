@@ -1,10 +1,7 @@
 import { advancedAbstract } from "./advanced-abstract"
-import { analytical } from "./analytical"
 import { basicAbstract } from "./basic-abstract"
-import { generalInfo } from "./general-info"
 import { grammar } from "./grammar"
 import { management } from "./management"
-import { numerical } from "./numerical"
 import { reading } from "./reading"
 import type { Lesson, Module, ModuleId, Question } from "@/lib/types"
 
@@ -14,9 +11,6 @@ const modules: Module[] = [
   grammar,
   advancedAbstract,
   management,
-  numerical,
-  analytical,
-  generalInfo,
 ]
 
 const moduleIds = new Set<ModuleId>(modules.map((mod) => mod.id))
