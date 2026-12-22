@@ -74,7 +74,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   {user ? (
                     <>
                       <Text as="span" type="supporting" color="secondary" display="inline" className="hidden sm:inline">
-                        {syncError ? "Sync issue" : syncing ? "Syncing…" : "Synced"}
+                        {syncError ? syncError : syncing ? "Syncing…" : "Synced"}
                       </Text>
                       <Text
                         as="span"

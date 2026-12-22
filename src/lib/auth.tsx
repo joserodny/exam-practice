@@ -81,7 +81,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     pushTimer.current = setTimeout(() => {
       const supabase = getSupabaseClient()
       if (!supabase) return
-      void pushUserState(supabase, userId).catch(() => {})
+      void pushUserState(supabase, userId).catch((error: unknown) => {
+        setSyncError(error instanceof Error ? error.message : "Could not sync study progress.")
+      })
     }, 800)
   }, [])
 
