@@ -4,9 +4,9 @@ import { useEffect, useState, type ReactNode } from "react"
 import type { VisualDescriptor, VisualGeometry, VisualShape } from "@/lib/types"
 
 const fallback = {
-  paper: "#f4f0e6",
-  ink: "#1c1915",
-  brass: "#8a5a2a",
+  paper: "var(--color-background-card)",
+  ink: "var(--color-text-primary)",
+  brass: "var(--color-border-accent)",
 }
 
 function useDeskColors() {
@@ -16,7 +16,7 @@ function useDeskColors() {
     function read() {
       const styles = getComputedStyle(document.documentElement)
       const pick = (name: keyof typeof fallback) =>
-        styles.getPropertyValue(`--${name}`).trim() || fallback[name]
+        styles.getPropertyValue(`--color-${name === "paper" ? "background-card" : name === "ink" ? "text-primary" : "border-accent"}`).trim() || fallback[name]
       setColors({
         paper: pick("paper"),
         ink: pick("ink"),
