@@ -49,6 +49,38 @@ function hasLocalStudyKeys(): boolean {
   return Object.keys(exportLocalState()).length > 0
 }
 
+function mergeStates(local: Record<string, string>, remote: Record<string, string>) {
+  const merged = { ...remote, ...local }
+  for (const key of [storageKeys.completedLessons, storageKeys.bookmarks, storageKeys.mistakes]) {
+    try {
+      const localItems: unknown = JSON.parse(local[key] ?? "[]")
+      const remoteItems: unknown = JSON.parse(remote[key] ?? "[]")
+      if (Array.isArray(localItems) && Array.isArray(remoteItems)) {
+        merged[key] = JSON.stringify([...new Set([...remoteItems, ...localItems])])
+      }
+    } catch {
+      merged[key] = local[key] ?? remote[key]
+    }
+  }
+  for (const key of [storageKeys.answers, storageKeys.examResults]) {
+    try {
+      const localItems: unknown = JSON.parse(local[key] ?? "[]")
+      const remoteItems: unknown = JSON.parse(remote[key] ?? "[]")
+      if (Array.isArray(localItems) && Array.isArray(remoteItems)) {
+        const items = new Map<string, unknown>()
+        for (const item of [...remoteItems, ...localItems]) {
+          const id = item && typeof item === "object" && "id" in item ? String(item.id) : JSON.stringify(item)
+          items.set(id, item)
+        }
+        merged[key] = JSON.stringify([...items.values()])
+      }
+    } catch {
+      merged[key] = local[key] ?? remote[key]
+    }
+  }
+  return merged
+}
+
 export async function pullOrSeedUserState(
   supabase: SupabaseClient,
   userId: string,
@@ -62,14 +94,10 @@ export async function pullOrSeedUserState(
   if (error) throw error
 
   const remote = coerceRemoteState(data?.state)
-  if (Object.keys(remote).length > 0) {
-    applyRemoteState(remote)
-    return
-  }
-
-  if (hasLocalStudyKeys()) {
-    await pushUserState(supabase, userId)
-  }
+  const local = exportLocalState()
+  const merged = mergeStates(local, remote)
+  applyRemoteState(merged)
+  if (Object.keys(merged).length > 0) await pushUserState(supabase, userId)
 }
 
 export async function pushUserState(supabase: SupabaseClient, userId: string) {
